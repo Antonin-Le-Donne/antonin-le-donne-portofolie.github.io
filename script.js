@@ -234,9 +234,10 @@ document.addEventListener('DOMContentLoaded', () => {
             // Met à jour les textes de la modale trophées immédiatement
             updateAchievementsUI();
 
-            // Re-traduit les records d'échecs déjà chargés
+            // Re-traduit les records et pourcentages d'échecs déjà chargés
             renderRecords('cc');
             renderRecords('li');
+            ['cc', 'li'].forEach(prefix => ['bullet', 'blitz', 'rapid'].forEach(type => renderPercent(prefix, type)));
 
             // Widget anti-spam dans la nouvelle langue
             renderTurnstile();
@@ -346,6 +347,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function syncCanvas() {
+        if (hero) hero.classList.toggle('is-still', !shouldAnimate());
         if (!ctx) return;
         if (shouldAnimate()) {
             if (!rafId) rafId = requestAnimationFrame(loop);
@@ -968,6 +970,20 @@ document.addEventListener('DOMContentLoaded', () => {
         return Number.isFinite(n) && n > 0 ? Math.round(n) : 0;
     };
 
+    const chessValues = { cc: {}, li: {} };
+
+    function renderPercent(prefix, type) {
+        const el = document.getElementById(`${prefix}-${type}-pct`);
+        const value = chessValues[prefix][type];
+        if (!el) return;
+        if (!value) {
+            el.textContent = '--';
+            return;
+        }
+        const pct = Math.min(Math.round((value / CHESS_GOAL) * 100), 100);
+        el.textContent = currentLang === 'fr' ? `${pct}\u00a0%` : `${pct}%`;
+    }
+
     function setRatingBar(prefix, type, rating) {
         const bar = document.getElementById(`${prefix}-${type}-bar`);
         const text = document.getElementById(`${prefix}-${type}-rating`);
@@ -976,6 +992,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const value = toRating(rating);
         const ratio = Math.min(value / CHESS_GOAL, 1);
 
+        chessValues[prefix][type] = value;
+        renderPercent(prefix, type);
         text.textContent = value ? String(value) : '--';
         bar.style.setProperty('--p', '0');
         setTimeout(() => bar.style.setProperty('--p', ratio.toFixed(3)), 50);
@@ -1039,6 +1057,21 @@ document.addEventListener('DOMContentLoaded', () => {
             console.error('Lichess API Error', e);
         }
 
+        // Records : meilleur classement atteint, via l'API « perf » (indépendante de l'historique)
+        try {
+            const perfs = await Promise.all(['bullet', 'blitz', 'rapid'].map(async (type) => {
+                const response = await fetch(`https://lichess.org/api/user/${user}/perf/${type}`);
+                if (!response.ok) return { type, best: 0 };
+                const data = await response.json();
+                return { type, best: toRating(data.stat?.highest?.int) };
+            }));
+
+            chessRecords.li = perfs.filter(r => r.best);
+            renderRecords('li');
+        } catch (e) {
+            console.error('Lichess perf Error', e);
+        }
+
         // Courbe d'évolution (blitz + bullet), un point par mois
         try {
             const response = await fetch(`https://lichess.org/api/user/${user}/rating-history`);
@@ -1047,16 +1080,6 @@ document.addEventListener('DOMContentLoaded', () => {
             const history = await response.json();
             if (!Array.isArray(history)) return;
 
-            chessRecords.li = [['bullet', 'Bullet'], ['blitz', 'Blitz'], ['rapid', 'Rapid']]
-                .map(([type, name]) => {
-                    const perf = history.find(h => h.name === name);
-                    const points = perf && Array.isArray(perf.points) ? perf.points : [];
-                    const best = points.length ? Math.max(...points.map(pt => toRating(pt[3]))) : 0;
-                    return { type, best };
-                })
-                .filter(r => r.best);
-
-            renderRecords('li');
             drawLichessHistory(history);
         } catch (e) {
             console.error('Lichess history Error', e);
@@ -1090,7 +1113,17 @@ document.addEventListener('DOMContentLoaded', () => {
             { cls: 'spark-bullet', pts: monthly('Bullet') }
         ].filter(s => s.pts.length > 1);
 
-        if (!series.length) return;
+        // Moins de 3 mois d'historique : la courbe ne serait pas lisible, on la laisse masquée
+        const MIN_MONTHS = 3;
+        const history_block = svg.closest('.chess-history');
+        const months = series.length ? Math.max(...series.map(s => s.pts.length)) : 0;
+
+        if (months < MIN_MONTHS) {
+            if (history_block) history_block.classList.add('hidden');
+            return;
+        }
+
+        if (history_block) history_block.classList.remove('hidden');
 
         const all = series.flatMap(s => s.pts);
         const minT = Math.min(...all.map(p => p[0]));
@@ -1275,7 +1308,21 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // --- 12. INITIALISATION ---
+    // --- 12. BOUTONS MAGNÉTIQUES (hero) ---
+    const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+
+    $$('.cta-group .btn').forEach(btn => {
+        btn.addEventListener('pointermove', (e) => {
+            if (!finePointer.matches || reducedMotion.matches) return;
+            const rect = btn.getBoundingClientRect();
+            const x = e.clientX - rect.left - rect.width / 2;
+            const y = e.clientY - rect.top - rect.height / 2;
+            btn.style.transform = `translate(${(x * 0.18).toFixed(1)}px, ${(y * 0.25).toFixed(1)}px)`;
+        });
+        btn.addEventListener('pointerleave', () => { btn.style.transform = ''; });
+    });
+
+    // --- 13. INITIALISATION ---
     updateLanguage(currentLang);
     updateAchievementsUI();
     refreshCanvas();

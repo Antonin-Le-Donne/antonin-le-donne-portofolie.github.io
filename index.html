@@ -35,7 +35,7 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Inter:wght@400..700&display=swap" rel="stylesheet">
     <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="stylesheet" href="style.css">
 </head>
@@ -184,9 +184,11 @@
 
     <section id="accueil" class="hero">
         <canvas id="neural-canvas" aria-hidden="true"></canvas>
+        <div class="hero-floor" aria-hidden="true"></div>
 
         <div class="container hero-grid">
             <div class="hero-text">
+                <p class="hero-prompt" aria-hidden="true"><span class="prompt-sign">&gt;</span> whoami</p>
                 <h1 class="hacker-text" data-value="Antonin Le Donné">Antonin Le Donné</h1>
 
                 <p class="subtitle">
@@ -222,9 +224,12 @@
                 </div>
             </div>
 
-            <figure class="hero-photo">
-                <img src="images/moi.jpg" alt="Antonin Le Donné" width="1170" height="1560" fetchpriority="high">
-            </figure>
+            <div class="hero-image">
+                <div class="image-wrapper">
+                    <div class="image-border" aria-hidden="true"></div>
+                    <img src="images/moi.jpg" alt="Antonin Le Donné" width="1170" height="1560" fetchpriority="high">
+                </div>
+            </div>
         </div>
 
         <button id="canvas-toggle" class="canvas-toggle" type="button">
@@ -736,16 +741,19 @@
                                 <span class="stat-label">Bullet</span>
                                 <div class="progress-bar"><div id="cc-bullet-bar"></div></div>
                                 <span id="cc-bullet-rating" class="rating-num">--</span>
+                                <span id="cc-bullet-pct" class="rating-pct">--</span>
                             </div>
                             <div class="stat-row">
                                 <span class="stat-label">Blitz</span>
                                 <div class="progress-bar"><div id="cc-blitz-bar"></div></div>
                                 <span id="cc-blitz-rating" class="rating-num">--</span>
+                                <span id="cc-blitz-pct" class="rating-pct">--</span>
                             </div>
                             <div class="stat-row">
                                 <span class="stat-label" data-fr="Rapide" data-en="Rapid">Rapide</span>
                                 <div class="progress-bar"><div id="cc-rapid-bar"></div></div>
                                 <span id="cc-rapid-rating" class="rating-num">--</span>
+                                <span id="cc-rapid-pct" class="rating-pct">--</span>
                             </div>
                         </div>
 
@@ -774,22 +782,25 @@
                                 <span class="stat-label">Bullet</span>
                                 <div class="progress-bar"><div id="li-bullet-bar"></div></div>
                                 <span id="li-bullet-rating" class="rating-num">--</span>
+                                <span id="li-bullet-pct" class="rating-pct">--</span>
                             </div>
                             <div class="stat-row">
                                 <span class="stat-label">Blitz</span>
                                 <div class="progress-bar"><div id="li-blitz-bar"></div></div>
                                 <span id="li-blitz-rating" class="rating-num">--</span>
+                                <span id="li-blitz-pct" class="rating-pct">--</span>
                             </div>
                             <div class="stat-row">
                                 <span class="stat-label" data-fr="Rapide" data-en="Rapid">Rapide</span>
                                 <div class="progress-bar"><div id="li-rapid-bar"></div></div>
                                 <span id="li-rapid-rating" class="rating-num">--</span>
+                                <span id="li-rapid-pct" class="rating-pct">--</span>
                             </div>
                         </div>
 
                         <p class="chess-records" id="li-records"></p>
 
-                        <div class="chess-history">
+                        <div class="chess-history hidden">
                             <svg id="lichess-spark" viewBox="0 0 300 80" preserveAspectRatio="none" role="img" aria-label="Évolution du classement Lichess" data-fr-aria-label="Évolution du classement Lichess" data-en-aria-label="Lichess rating history"></svg>
                             <div class="chess-legend">
                                 <span class="legend-blitz">Blitz</span>
