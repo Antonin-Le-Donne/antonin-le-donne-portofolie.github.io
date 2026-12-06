@@ -1665,6 +1665,16 @@ html:not(.js) .canvas-toggle {
     justify-self: start;
 }
 
+/* Pot de miel anti-spam : jamais affiché */
+.hp-field {
+    display: none;
+}
+
+/* Place réservée au widget Turnstile (hauteur du widget standard) */
+.turnstile-widget {
+    min-height: 4.0625rem;
+}
+
 /* =========================================================
    11. PIED DE PAGE
    ========================================================= */

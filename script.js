@@ -1,3 +1,9 @@
+// --- ANTI-SPAM : clé publique (site key) du widget Cloudflare Turnstile ---
+// Remplace 'À_REMPLACER' par la site key de ton widget Turnstile (dashboard Cloudflare).
+// Tant que la clé n'est pas renseignée, Turnstile n'est pas chargé et le formulaire
+// fonctionne avec le seul pot de miel (_gotcha) : le site n'est jamais cassé.
+const TURNSTILE_SITE_KEY = 'À_REMPLACER';
+
 document.addEventListener('DOMContentLoaded', () => {
 
     // --- 1. OUTILS ---
@@ -48,6 +54,8 @@ document.addEventListener('DOMContentLoaded', () => {
             formSuccess: 'Message envoyé avec succès !',
             formError: 'Une erreur est survenue. Réessayez plus tard.',
             formNetwork: 'Impossible d’envoyer le message. Vérifiez votre connexion.',
+            captchaRequired: 'Validez la vérification anti-spam avant d’envoyer le message.',
+            captchaUnavailable: 'La vérification anti-spam n’a pas pu se charger. Écrivez-moi directement à ledonneantoni@gmail.com.',
             goldOn: 'Mode Légendaire Activé !',
             goldOff: 'Mode Normal',
             matrixOn: 'Accès autorisé : bienvenue, administrateur système.',
@@ -73,6 +81,8 @@ document.addEventListener('DOMContentLoaded', () => {
             formSuccess: 'Message sent successfully!',
             formError: 'An error occurred. Please try again later.',
             formNetwork: 'Unable to send the message. Check your connection.',
+            captchaRequired: 'Please complete the anti-spam check before sending your message.',
+            captchaUnavailable: 'The anti-spam check could not load. Email me directly at ledonneantoni@gmail.com.',
             goldOn: 'Legendary Mode Activated!',
             goldOff: 'Normal Mode',
             matrixOn: 'Access Granted: Welcome System Admin.',
@@ -120,6 +130,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
             // Relance le canvas avec les nouvelles couleurs
             refreshCanvas();
+
+            // Widget anti-spam aux couleurs du thème
+            renderTurnstile();
 
             // Easter Egg « Indécis »
             trackThemeSwitch();
@@ -224,6 +237,9 @@ document.addEventListener('DOMContentLoaded', () => {
             // Re-traduit les records d'échecs déjà chargés
             renderRecords('cc');
             renderRecords('li');
+
+            // Widget anti-spam dans la nouvelle langue
+            renderTurnstile();
         });
     }
 
@@ -1135,12 +1151,97 @@ document.addEventListener('DOMContentLoaded', () => {
     // --- 11. FORMULAIRE CONTACT SANS REDIRECTION ---
     const form = $('#contact-form');
 
+    // Cloudflare Turnstile (mode explicite) : chargé seulement si la site key est renseignée,
+    // à l'approche de la section Contact. Le jeton est envoyé à Formspree sous le nom
+    // « cf-turnstile-response » ; Formspree le vérifie avec la clé secrète.
+    const turnstileEnabled = Boolean(TURNSTILE_SITE_KEY) && TURNSTILE_SITE_KEY !== 'À_REMPLACER';
+    const turnstileBox = $('#turnstile-widget');
+    let turnstileWidgetId = null;
+    let turnstileToken = '';
+    let turnstileRequested = false;
+    let turnstileFailed = false;
+
+    function renderTurnstile() {
+        if (!turnstileEnabled || !turnstileBox || !window.turnstile) return;
+
+        // La langue et le thème sont fixés au rendu : on recrée le widget s'il existe déjà
+        if (turnstileWidgetId !== null) {
+            try { window.turnstile.remove(turnstileWidgetId); } catch (e) { /* déjà retiré */ }
+            turnstileWidgetId = null;
+        }
+
+        turnstileToken = '';
+        turnstileWidgetId = window.turnstile.render(turnstileBox, {
+            sitekey: TURNSTILE_SITE_KEY,
+            language: currentLang,
+            theme: currentTheme(),
+            size: 'flexible',
+            action: 'contact',
+            callback: (token) => { turnstileToken = token; },
+            'expired-callback': () => { turnstileToken = ''; },
+            'error-callback': () => { turnstileToken = ''; }
+        });
+    }
+
+    function loadTurnstile() {
+        if (!turnstileEnabled || !turnstileBox || turnstileRequested) return;
+        turnstileRequested = true;
+        turnstileBox.hidden = false;
+
+        window.onTurnstileLoad = renderTurnstile;
+        const script = document.createElement('script');
+        script.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileLoad';
+        script.async = true;
+        script.defer = true;
+        script.onerror = () => { turnstileFailed = true; };
+        document.head.appendChild(script);
+    }
+
+    function resetTurnstile() {
+        turnstileToken = '';
+        if (window.turnstile && turnstileWidgetId !== null) {
+            try { window.turnstile.reset(turnstileWidgetId); } catch (e) { renderTurnstile(); }
+        }
+    }
+
+    if (turnstileEnabled && form) {
+        if ('IntersectionObserver' in window) {
+            const contactObserver = new IntersectionObserver((entries) => {
+                if (entries.some(entry => entry.isIntersecting)) {
+                    loadTurnstile();
+                    contactObserver.disconnect();
+                }
+            }, { rootMargin: '600px 0px' });
+            contactObserver.observe(form);
+        } else {
+            loadTurnstile();
+        }
+        form.addEventListener('focusin', loadTurnstile, { once: true });
+    }
+
     if (form) {
         form.addEventListener('submit', async (e) => {
             e.preventDefault();
 
             const submitBtn = $('button[type="submit"]', form);
             const formData = new FormData(form);
+
+            // Envoi bloqué tant que le widget Turnstile n'est pas validé
+            if (turnstileEnabled) {
+                let token = turnstileToken;
+                if (!token && window.turnstile && turnstileWidgetId !== null) {
+                    token = window.turnstile.getResponse(turnstileWidgetId) || '';
+                }
+
+                if (!token) {
+                    const unavailable = turnstileFailed || (turnstileRequested && !window.turnstile);
+                    showToast(t(unavailable ? 'captchaUnavailable' : 'captchaRequired'), 'triangle-alert');
+                    loadTurnstile();
+                    return;
+                }
+
+                formData.set('cf-turnstile-response', token);
+            }
 
             if (submitBtn) {
                 submitBtn.disabled = true;
@@ -1167,6 +1268,9 @@ document.addEventListener('DOMContentLoaded', () => {
                     submitBtn.disabled = false;
                     submitBtn.removeAttribute('aria-busy');
                 }
+
+                // Un jeton Turnstile ne sert qu'une fois : nouveau défi après chaque envoi
+                if (turnstileEnabled) resetTurnstile();
             }
         });
     }

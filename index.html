@@ -979,6 +979,15 @@
                     <textarea id="message" name="message" rows="5" required></textarea>
                 </div>
 
+                <!-- Anti-spam 1 : pot de miel Formspree, invisible pour les humains -->
+                <div class="hp-field" aria-hidden="true">
+                    <label for="gotcha">Ne pas remplir ce champ</label>
+                    <input type="text" id="gotcha" name="_gotcha" tabindex="-1" autocomplete="off">
+                </div>
+
+                <!-- Anti-spam 2 : Cloudflare Turnstile, affiché seulement si TURNSTILE_SITE_KEY est renseignée (script.js) -->
+                <div id="turnstile-widget" class="turnstile-widget" hidden></div>
+
                 <button type="submit" class="btn btn-primary btn-submit">
                     <span data-fr="Envoyer" data-en="Send">Envoyer</span>
                     <svg class="icon" aria-hidden="true"><use href="icons.svg#send"></use></svg>
