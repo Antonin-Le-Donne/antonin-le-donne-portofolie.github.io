@@ -31,7 +31,7 @@
     <style>
         /* Hallmark · shape: kept (A4 résumé sheet) · genre: modern-minimal · theme: brand · redesign: full · job: hire · hero: kept · nav: toolbar · footer: none · signature: the portfolio's violet side column, solid, printed on one A4 page
          * axes: dark violet-tinted paper/Archivo expanded/violet + cyan data · posture: restrained · contrast: pass · fold: pass · copy: verbatim · v2.0.0 */
-        /* Hallmark · waive 24b · the A4 sheet is laid out in millimetres and fixed print sizes so the two-column version stays on one printed page */
+        /* Hallmark · waive 24b · pixel steps inside a 210 mm sheet, measured against the printed page · the two-column resume must stay on one A4 page in both languages */
 
         /* --- TOKENS (mêmes couleurs et polices que le portfolio) --- */
         :root {
@@ -218,6 +218,11 @@
             background-color: var(--toolbar-rule);
         }
 
+        .tb-btn:disabled {
+            opacity: 0.55;
+            cursor: not-allowed;
+        }
+
         .tb-btn.primary {
             background-color: var(--accent-fill);
             border-color: var(--accent-fill);
@@ -275,6 +280,13 @@
             object-position: 50% 30%;
             border-radius: 12px;
             display: block;
+        }
+
+        .name,
+        .side h2,
+        .main h2,
+        .entry-title {
+            text-wrap: balance;
         }
 
         .side h2 {
@@ -751,7 +763,7 @@
                 <div class="skill-group">
                     <h3><span class="lang-fr">Données et IA</span><span class="lang-en">Data and AI</span></h3>
                     <div class="pills">
-                        <span>MySQL</span><span>SQLite</span><span>Parquet</span><span>LightGBM</span><span>RAG / LLM</span>
+                        <span>MySQL</span><span>SQLite</span><span>Parquet</span><span>LightGBM</span><span><abbr>RAG</abbr> / <abbr>LLM</abbr></span>
                     </div>
                 </div>
 

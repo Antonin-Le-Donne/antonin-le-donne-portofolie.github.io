@@ -1,9 +1,11 @@
 /* Hallmark · shape: Portfolio Grid · genre: modern-minimal · theme: brand · redesign: full · job: hire · hero: Stage · nav: three-part bar, 7 real destinations · footer: colophon · imagery: the owner's photo, project captures in slots, pixel art · signature: each data project's panel shows its measured result in mono
  * axes: dark violet-tinted paper/Archivo expanded/violet + cyan data · posture: restrained · contrast: pass · fold: pass · copy: verbatim · v2.0.0 */
 /* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: S, a dark dev portfolio is a crowded look; the measured figures (11 000+ games, hit@5 0,667) carry the panels instead of icon washes */
-/* Hallmark · waive 30b · Lucide draws the interface, devicon only the brand marks Lucide does not ship (GitHub, LinkedIn, the eight tool logos), as the owner asked */
+/* Hallmark · waive 30b · devicon draws only brand marks (GitHub, LinkedIn, the eight tool logos) and Lucide every interface icon · Lucide ships no brand logos and the owner asked to keep devicon for this portfolio's tech marks */
+/* Hallmark · dropped the six skill cards (#comp-realiser, #comp-optimiser, #comp-administrer, #comp-gerer, #comp-conduire, #comp-collaborer), the beyond-the-degree block and their links to project cards · the owner asked to keep only languages and tools */
 /* Hallmark · dropped the scroll-down chevron link to #apropos, the cyber grid, spotlight halos and magnetic buttons · 66, 47c, 29 and 11 name them */
 /* Hallmark · dismissed 18 · the hero network canvas stops off-screen, holds still under reduced motion and carries a visible pause button */
+/* Hallmark · dismissed 3 · the skills grid holds three text lists and a logo row, with no icon tiles over headings */
 
 /* =========================================================
    1. TOKENS (couleurs OKLCH, polices, espacements)
@@ -35,6 +37,7 @@
     --color-nav: oklch(15.5% 0.022 290 / 0.92);
     --color-scrim: oklch(9% 0.015 290 / 0.82);
     --color-shot-scrim: oklch(12% 0.02 290 / 0.78);
+    --shadow-toast: 0 1px 2px oklch(10% 0.02 290 / 0.3);
 
     /* Panneaux des projets : rampe d'une seule teinte, identique dans les deux thèmes */
     --shot-violet-a: oklch(22% 0.06 293);
@@ -663,6 +666,7 @@ button {
 
 .canvas-toggle {
     position: absolute;
+    white-space: nowrap;
     right: var(--gutter);
     bottom: var(--space-lg);
     display: inline-flex;
@@ -847,6 +851,7 @@ html:not(.js) .canvas-toggle {
 
 .expand-btn {
     display: inline-flex;
+    white-space: nowrap;
     align-items: center;
     gap: var(--space-xs);
     min-height: 2.75rem;
@@ -1374,7 +1379,6 @@ html:not(.js) .canvas-toggle {
 
 .legend-period {
     margin-left: auto;
-    font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
 }
 
@@ -1839,7 +1843,7 @@ html:not(.js) .canvas-toggle {
     border: 1px solid var(--color-data);
     border-radius: var(--radius-input);
     font-size: 0.9375rem;
-    box-shadow: 0 1px 2px oklch(10% 0.02 290 / 0.3);
+    box-shadow: var(--shadow-toast);
 }
 
 .toast .icon {
@@ -1991,7 +1995,7 @@ body.gold-mode {
     font-size: clamp(2.25rem, 1rem + 6vw, 4rem);
     font-weight: 700;
     line-height: 1.05;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.02em;
     text-align: center;
     color: var(--egg-fire);
     opacity: 0;
