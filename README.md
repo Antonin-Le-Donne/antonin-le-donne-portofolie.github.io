@@ -71,8 +71,8 @@ Les codes clavier sont ignorés pendant la saisie dans un champ du formulaire.
 ## Technique
 
 - **HTML, CSS et JavaScript natifs**, sans framework, sans bundler, sans `package.json`.
-- **Polices** (Google Fonts) : Archivo (titres en largeur étendue et texte courant) et JetBrains Mono (chiffres, dates, code).
-- **Couleurs** : variables CSS en OKLCH en tête de `style.css`, thème sombre par défaut, accents violet (actions) et cyan (données).
+- **Polices** (Google Fonts) : Chakra Petch (titres, boutons, chiffres, style interface de jeu) et Inter (texte courant).
+- **Couleurs et effets** : variables CSS en OKLCH en tête de `style.css`, thème sombre par défaut, dégradé violet → cyan, lueurs, boutons à coins coupés, grille et réseau de neurones animés dans l'accueil (figés si l'utilisateur demande moins d'animations).
 - **Icônes** : sprite SVG intégré directement dans `index.html` et `cv.html`, avec uniquement les icônes [Lucide](https://lucide.dev) utilisées (lucide-static 1.77.0), pour qu'elles s'affichent aussi en ouvrant le fichier en local ; logos de marque (GitHub, LinkedIn, outils) issus de [devicon](https://devicon.dev) 2.17.0, version figée sur jsDelivr.
 - **Composants natifs** : `<dialog>` pour le Hall des Succès, onglets ARIA utilisables au clavier, validation native du formulaire.
 
@@ -123,7 +123,7 @@ GitHub Pages publie le site à partir de la branche configurée dans les réglag
 
 - Icônes : [Lucide](https://lucide.dev), licence ISC (mention reprise dans le sprite intégré aux pages).
 - Logos de marque : [devicon](https://devicon.dev), licence MIT.
-- Polices : Archivo et JetBrains Mono, licence SIL Open Font License, via Google Fonts.
+- Polices : Chakra Petch et Inter, licence SIL Open Font License, via Google Fonts.
 - Contenu, photos et pixel art : © Antonin Le Donné.
 
 ---
@@ -201,8 +201,8 @@ Keyboard codes are ignored while typing in a form field.
 ## Tech
 
 - **Plain HTML, CSS and JavaScript**: no framework, no bundler, no `package.json`.
-- **Fonts** (Google Fonts): Archivo (expanded-width headings and body text) and JetBrains Mono (figures, dates, code).
-- **Colours**: OKLCH CSS variables at the top of `style.css`, dark theme by default, violet (actions) and cyan (data) accents.
+- **Fonts** (Google Fonts): Chakra Petch (headings, buttons, figures, game-interface style) and Inter (body text).
+- **Colours and effects**: OKLCH CSS variables at the top of `style.css`, dark theme by default, violet → cyan gradient, glows, cut-corner buttons, animated grid and neural network in the hero (still when the visitor asks for reduced motion).
 - **Icons**: SVG sprite inlined in `index.html` and `cv.html`, holding only the [Lucide](https://lucide.dev) icons in use (lucide-static 1.77.0), so they also show when the file is opened locally; brand logos (GitHub, LinkedIn, tools) from [devicon](https://devicon.dev) 2.17.0, pinned on jsDelivr.
 - **Native components**: `<dialog>` for the Hall of Achievements, keyboard-friendly ARIA tabs, native form validation.
 
@@ -253,5 +253,5 @@ GitHub Pages publishes the site from the branch set in the repository settings, 
 
 - Icons: [Lucide](https://lucide.dev), ISC licence (notice kept in the sprite inlined in the pages).
 - Brand logos: [devicon](https://devicon.dev), MIT licence.
-- Fonts: Archivo and JetBrains Mono, SIL Open Font License, via Google Fonts.
+- Fonts: Chakra Petch and Inter, SIL Open Font License, via Google Fonts.
 - Content, photos and pixel art: © Antonin Le Donné.
