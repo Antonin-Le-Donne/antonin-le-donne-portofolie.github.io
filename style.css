@@ -592,11 +592,21 @@ button {
 }
 
 .subtitle {
-    max-width: 38ch;
-    min-height: 3.2em;
+    display: grid;
+    max-width: 44ch;
     margin-bottom: var(--space-xl);
     font-size: var(--text-lead);
     color: var(--color-ink-2);
+}
+
+/* La phrase complète, invisible, réserve la place de la frappe (pas de saut de mise en page) */
+.type-ghost,
+.type-line {
+    grid-area: 1 / 1;
+}
+
+.type-ghost {
+    visibility: hidden;
 }
 
 .cursor-blink {

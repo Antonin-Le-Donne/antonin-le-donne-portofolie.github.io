@@ -163,6 +163,8 @@ document.addEventListener('DOMContentLoaded', () => {
         if (!sourceText) return;
 
         const textToType = sourceText.textContent.trim();
+        const ghost = $('.type-ghost');
+        if (ghost) ghost.textContent = textToType;
 
         if (typeWriterInterval) {
             clearInterval(typeWriterInterval);
