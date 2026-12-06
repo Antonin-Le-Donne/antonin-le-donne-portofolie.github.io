@@ -1082,7 +1082,7 @@ document.addEventListener('DOMContentLoaded', () => {
         });
     }
 
-    // Liens Compétences <-> Projets
+    // Liens internes vers une carte projet (ex. plan d'entraînement -> Chess Insights)
     // Ouvre le bon onglet de projets si besoin, fait défiler jusqu'à la carte
     // et la met brièvement en surbrillance.
     function goToAnchor(hash, smooth = true) {
@@ -1128,7 +1128,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     document.addEventListener('click', (e) => {
-        const link = e.target.closest('a[href^="#proj-"], a[href^="#comp-"]');
+        const link = e.target.closest('a[href^="#proj-"]');
 
         if (!link) return;
 
@@ -1136,7 +1136,7 @@ document.addEventListener('DOMContentLoaded', () => {
         goToAnchor(link.getAttribute('href'));
     });
 
-    if (/^#(proj|comp)-/.test(window.location.hash)) {
+    if (/^#proj-/.test(window.location.hash)) {
         setTimeout(() => goToAnchor(window.location.hash, false), 300);
     }
 
