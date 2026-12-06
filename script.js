@@ -957,7 +957,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Change les pseudos ici si besoin.
     const CHESS_ACCOUNTS = {
         chesscom: 'AntoLDonne',
-        lichess: 'DeltaKnight90'
+        lichess: 'Skael90'
     };
     const CHESS_GOAL = 2500;          // objectif affiché par les barres
     let chessRatingsLoaded = false;
