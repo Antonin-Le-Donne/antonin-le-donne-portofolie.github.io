@@ -3,6 +3,23 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="color-scheme" content="dark">
+    <script>
+        /* Thème et langue appliqués avant l'affichage (évite un flash). Sombre par défaut. */
+        (function () {
+            var root = document.documentElement;
+            var theme = 'dark';
+            var lang = 'fr';
+            try {
+                theme = localStorage.getItem('theme') === 'light' ? 'light' : 'dark';
+                lang = localStorage.getItem('lang') === 'en' ? 'en' : 'fr';
+            } catch (e) { /* stockage indisponible */ }
+            root.dataset.theme = theme;
+            root.lang = lang;
+            root.classList.add('js');
+            document.querySelector('meta[name="color-scheme"]').content = theme;
+        })();
+    </script>
 
     <title>Antonin Le Donné | Développeur logiciel & IA</title>
     <meta name="description" content="Portfolio d'Antonin Le Donné, étudiant en BUT Informatique à Blagnac. Projets en développement logiciel, ingénierie des données et intelligence artificielle.">
@@ -18,77 +35,77 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/devicons/devicon@latest/devicon.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
     <link rel="stylesheet" href="style.css">
 </head>
 
-<body class="dark-theme">
+<body>
 
-    <div id="toast-container"></div>
-    <div id="chess-rain-container"></div>
+    <a class="skip-link" href="#main" data-fr="Aller au contenu" data-en="Skip to content">Aller au contenu</a>
 
-    <div id="bonfire-overlay">
+    <div id="toast-container" role="status" aria-live="polite"></div>
+    <div id="chess-rain-container" aria-hidden="true"></div>
+
+    <div id="bonfire-overlay" aria-hidden="true">
         <div class="bonfire-text">BONFIRE LIT</div>
     </div>
 
-    <div id="achievements-modal" class="hidden">
-        <div class="achievements-content">
-            <div class="achievements-header">
-                <h2 data-fr="Hall des Succès" data-en="Hall of Achievements">
-                    <i class="fa-solid fa-trophy"></i> Hall des Succès
-                </h2>
-                <button id="close-achievements" class="hover-trigger" aria-label="Fermer">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-            </div>
-
-            <div class="achievements-grid" id="achievements-list"></div>
-
-            <div class="achievements-footer">
-                <p data-fr='Code secret : "TROPHY"' data-en='Secret code: "TROPHY"'>Code secret : "TROPHY"</p>
-                <div id="progress-text">0/12</div>
-            </div>
+    <dialog id="achievements-modal" class="achievements-dialog" closedby="any" aria-labelledby="achievements-title">
+        <div class="achievements-header">
+            <h1 id="achievements-title" class="achievements-title">
+                <svg class="icon" aria-hidden="true"><use href="icons.svg#trophy"></use></svg>
+                <span data-fr="Hall des Succès" data-en="Hall of Achievements">Hall des Succès</span>
+            </h1>
+            <button id="close-achievements" class="icon-btn" type="button" aria-label="Fermer">
+                <svg class="icon" aria-hidden="true"><use href="icons.svg#x"></use></svg>
+            </button>
         </div>
-    </div>
 
-    <div id="scroll-progress"></div>
-    <div class="cyber-grid"></div>
+        <div class="achievements-grid" id="achievements-list"></div>
+
+        <div class="achievements-footer">
+            <p data-fr="Code secret : « TROPHY »" data-en="Secret code: “TROPHY”">Code secret : « TROPHY »</p>
+            <div id="progress-text">0/12</div>
+        </div>
+    </dialog>
+
+    <div id="scroll-progress" aria-hidden="true"></div>
 
     <header id="navbar">
         <div class="container nav-container">
-            <div class="logo hover-trigger" id="logo-trigger">
-                <span class="text-accent-primary">ALD</span><span class="text-accent-secondary">.</span>
-            </div>
+            <a href="#accueil" class="logo" id="logo-trigger" aria-label="Antonin Le Donné, accueil">
+                <span class="logo-letters">ALD</span><span class="logo-dot">.</span>
+            </a>
 
-            <nav class="desktop-nav">
-                <a href="#accueil" class="nav-link active hover-trigger" data-fr="Accueil" data-en="Home">Accueil</a>
-                <a href="#apropos" class="nav-link hover-trigger" data-fr="À propos" data-en="About">À propos</a>
-                <a href="#experience" class="nav-link hover-trigger" data-fr="Expérience" data-en="Experience">Expérience</a>
-                <a href="#projets" class="nav-link hover-trigger" data-fr="Projets" data-en="Projects">Projets</a>
-                <a href="#competences" class="nav-link hover-trigger" data-fr="Compétences" data-en="Skills">Compétences</a>
-                <a href="#objectifs" class="nav-link hover-trigger" data-fr="Objectifs" data-en="Goals">Objectifs</a>
-                <a href="#contact" class="nav-link hover-trigger" data-fr="Contact" data-en="Contact">Contact</a>
+            <nav class="desktop-nav" aria-label="Navigation principale">
+                <a href="#accueil" class="nav-link active" data-fr="Accueil" data-en="Home">Accueil</a>
+                <a href="#apropos" class="nav-link" data-fr="À propos" data-en="About">À propos</a>
+                <a href="#experience" class="nav-link" data-fr="Expérience" data-en="Experience">Expérience</a>
+                <a href="#projets" class="nav-link" data-fr="Projets" data-en="Projects">Projets</a>
+                <a href="#competences" class="nav-link" data-fr="Compétences" data-en="Skills">Compétences</a>
+                <a href="#objectifs" class="nav-link" data-fr="Objectifs" data-en="Goals">Objectifs</a>
+                <a href="#contact" class="nav-link" data-fr="Contact" data-en="Contact">Contact</a>
             </nav>
 
             <div class="nav-controls">
-                <a href="cv.html" id="cv-link" class="nav-cv hover-trigger" aria-label="CV" title="CV">
-                    <i class="fa-solid fa-file-lines"></i><span class="nav-cv-text">CV</span>
+                <a href="cv.html" id="cv-link" class="nav-cv" title="CV">
+                    <svg class="icon" aria-hidden="true"><use href="icons.svg#file-text"></use></svg><span class="nav-cv-text">CV</span>
                 </a>
-                <button id="theme-toggle" class="hover-trigger" aria-label="Thème">
-                    <i class="fa-regular fa-sun"></i>
+                <button id="theme-toggle" class="icon-btn" type="button" aria-label="Thème">
+                    <svg class="icon icon-sun" aria-hidden="true"><use href="icons.svg#sun"></use></svg>
+                    <svg class="icon icon-moon" aria-hidden="true"><use href="icons.svg#moon"></use></svg>
                 </button>
-                <button id="lang-toggle" class="hover-trigger" aria-label="Langue">
+                <button id="lang-toggle" class="icon-btn" type="button" aria-label="Langue">
                     <span class="lang-text">EN</span>
                 </button>
-                <button id="mobile-menu-btn" class="hover-trigger" aria-label="Menu">
-                    <i class="fa-solid fa-bars"></i>
+                <button id="mobile-menu-btn" class="icon-btn" type="button" aria-label="Menu" aria-expanded="false" aria-controls="mobile-menu">
+                    <svg class="icon" aria-hidden="true"><use href="icons.svg#menu"></use></svg>
                 </button>
             </div>
         </div>
 
-        <div id="mobile-menu" class="mobile-menu hidden">
+        <nav id="mobile-menu" class="mobile-menu hidden" aria-label="Menu mobile">
             <a href="#accueil" class="mobile-link" data-fr="Accueil" data-en="Home">Accueil</a>
             <a href="#apropos" class="mobile-link" data-fr="À propos" data-en="About">À propos</a>
             <a href="#experience" class="mobile-link" data-fr="Expérience" data-en="Experience">Expérience</a>
@@ -97,133 +114,121 @@
             <a href="#objectifs" class="mobile-link" data-fr="Objectifs" data-en="Goals">Objectifs</a>
             <a href="#contact" class="mobile-link" data-fr="Contact" data-en="Contact">Contact</a>
             <a href="cv.html" class="mobile-link" data-fr="Mon CV" data-en="My resume">Mon CV</a>
-        </div>
+        </nav>
     </header>
 
-    <section id="accueil" class="hero-section">
-        <canvas id="neural-canvas"></canvas>
+    <main id="main">
 
-        <div class="container hero-content">
-            <div class="hero-text fade-in-up">
+    <section id="accueil" class="hero">
+        <canvas id="neural-canvas" aria-hidden="true"></canvas>
+
+        <div class="container hero-grid">
+            <div class="hero-text">
                 <h1 class="hacker-text" data-value="Antonin Le Donné">Antonin Le Donné</h1>
 
-                <p class="subtitle type-writer">
-                    <span class="type-text"></span><span class="cursor-blink">|</span>
+                <p class="subtitle">
+                    <span class="type-text" aria-hidden="true">Développeur logiciel, intéressé par les données et l'intelligence artificielle.</span><span class="cursor-blink" aria-hidden="true"></span>
+                    <span class="visually-hidden">
+                        <span class="lang-fr">Développeur logiciel, intéressé par les données et l'intelligence artificielle.</span>
+                        <span class="lang-en hidden">Software developer interested in data and artificial intelligence.</span>
+                    </span>
                 </p>
 
-                <div class="hidden-source-text" style="display:none;">
+                <div class="hidden-source-text" hidden>
                     <span class="lang-fr">Développeur logiciel, intéressé par les données et l'intelligence artificielle.</span>
                     <span class="lang-en">Software developer interested in data and artificial intelligence.</span>
                 </div>
 
                 <div class="cta-group">
-                    <a href="#contact" class="btn btn-primary magnetic-btn hover-trigger">
+                    <a href="#contact" class="btn btn-primary">
                         <span class="lang-fr">Me contacter</span>
                         <span class="lang-en hidden">Contact me</span>
                     </a>
 
-                    <a href="#projets" class="btn btn-secondary magnetic-btn hover-trigger">
+                    <a href="#projets" class="btn btn-quiet">
                         <span class="lang-fr">Voir mes projets</span>
                         <span class="lang-en hidden">View projects</span>
                     </a>
 
-                    <a href="cv.html" class="btn btn-secondary magnetic-btn hover-trigger">
-                        <i class="fa-solid fa-file-lines"></i>&nbsp;
+                    <a href="cv.html" class="btn btn-quiet">
+                        <svg class="icon" aria-hidden="true"><use href="icons.svg#file-text"></use></svg>
                         <span class="lang-fr">Mon CV</span>
                         <span class="lang-en hidden">My resume</span>
                     </a>
                 </div>
             </div>
 
-            <div class="hero-image fade-in-up delay-200">
-                <div class="image-wrapper hover-trigger">
-                    <div class="image-border"></div>
-                    <img src="images/moi.jpg" alt="Antonin Le Donné">
-                </div>
-            </div>
+            <figure class="hero-photo">
+                <img src="images/moi.jpg" alt="Antonin Le Donné" width="1170" height="1560" fetchpriority="high">
+            </figure>
         </div>
 
-        <a href="#apropos" class="scroll-down hover-trigger">
-            <i class="fa-solid fa-chevron-down"></i>
-        </a>
+        <button id="canvas-toggle" class="canvas-toggle" type="button">
+            <svg class="icon icon-pause" aria-hidden="true"><use href="icons.svg#pause"></use></svg>
+            <svg class="icon icon-play" aria-hidden="true"><use href="icons.svg#play"></use></svg>
+            <span class="canvas-toggle-label">Mettre l'animation en pause</span>
+        </button>
     </section>
 
     <section id="apropos" class="section">
         <div class="container">
-            <div class="section-header">
-                <h2 class="gradient-title glitch-hover" data-text-fr="À propos" data-text-en="About" data-fr="À propos" data-en="About">À propos</h2>
-                <div class="line"></div>
+            <div class="section-head">
+                <h2 data-fr="À propos" data-en="About">À propos</h2>
             </div>
 
             <div class="about-grid">
-                <div class="card glass-card reveal spotlight hover-trigger">
-                    <div class="card-icon">
-                        <i class="fa-solid fa-user-astronaut"></i>
-                    </div>
-
+                <article class="about-bio reveal">
                     <h3 data-fr="Qui suis-je ?" data-en="Who am I?">Qui suis-je ?</h3>
 
-                    <p class="text-content">
+                    <p class="lead">
                         <span class="lang-fr">Étudiant en BUT Informatique à l'IUT de Blagnac, je m'intéresse au développement logiciel, à l'ingénierie des données et à l'intelligence artificielle. J'aime construire des projets de bout en bout : comprendre un besoin, concevoir une solution, l'implémenter puis vérifier concrètement ses résultats. Mon objectif professionnel est de devenir développeur spécialisé en IA.</span>
                         <span class="lang-en hidden">Computer Science student at the IUT of Blagnac, interested in software development, data engineering and artificial intelligence. I enjoy building end-to-end projects: understanding a need, designing a solution, implementing it and evaluating its results. My career goal is to become an AI-focused software developer.</span>
                     </p>
-                </div>
+                </article>
 
-                <div class="qualities-wrapper reveal">
-                    <h3 class="qualities-title text-accent-primary" data-fr="Mes qualités" data-en="My qualities">Mes qualités</h3>
+                <div class="qualities reveal">
+                    <h3 class="qualities-title" data-fr="Mes qualités" data-en="My qualities">Mes qualités</h3>
 
-                    <div class="quality-item spotlight hover-trigger">
-                        <div class="icon-box"><i class="fa-solid fa-check-double"></i></div>
-                        <div>
-                            <strong data-fr="Rigoureux" data-en="Rigorous">Rigoureux</strong>
-                            <p class="small-text">
+                    <dl class="quality-list">
+                        <div class="quality-item">
+                            <dt data-fr="Rigoureux" data-en="Rigorous">Rigoureux</dt>
+                            <dd>
                                 <span class="lang-fr">J'accorde une grande importance à la précision.</span>
                                 <span class="lang-en hidden">I place great importance on accuracy.</span>
-                            </p>
+                            </dd>
                         </div>
-                    </div>
 
-                    <div class="quality-item spotlight hover-trigger">
-                        <div class="icon-box"><i class="fa-solid fa-rocket"></i></div>
-                        <div>
-                            <strong data-fr="Autonome" data-en="Autonomous">Autonome</strong>
-                            <p class="small-text">
+                        <div class="quality-item">
+                            <dt data-fr="Autonome" data-en="Autonomous">Autonome</dt>
+                            <dd>
                                 <span class="lang-fr">Je sais prendre des initiatives.</span>
                                 <span class="lang-en hidden">I can take initiative independently.</span>
-                            </p>
+                            </dd>
                         </div>
-                    </div>
 
-                    <div class="quality-item spotlight hover-trigger">
-                        <div class="icon-box"><i class="fa-solid fa-users"></i></div>
-                        <div>
-                            <strong data-fr="Esprit d'équipe" data-en="Team player">Esprit d'équipe</strong>
-                            <p class="small-text">
+                        <div class="quality-item">
+                            <dt data-fr="Esprit d'équipe" data-en="Team player">Esprit d'équipe</dt>
+                            <dd>
                                 <span class="lang-fr">Je contribue activement aux projets collectifs.</span>
                                 <span class="lang-en hidden">I actively contribute to collective projects.</span>
-                            </p>
+                            </dd>
                         </div>
-                    </div>
+                    </dl>
                 </div>
             </div>
         </div>
     </section>
 
-    <section id="experience" class="section bg-secondary">
+    <section id="experience" class="section band">
         <div class="container">
-            <div class="section-header">
-                <h2 class="gradient-title glitch-hover" data-text-fr="Expérience" data-text-en="Experience" data-fr="Expérience" data-en="Experience">Expérience</h2>
-                <div class="line"></div>
+            <div class="section-head">
+                <h2 data-fr="Expérience" data-en="Experience">Expérience</h2>
             </div>
 
-            <div id="proj-metrix" class="card project-card reveal spotlight hover-trigger" style="max-width: 780px; margin: 0 auto;">
-                <div class="project-header-visual gradient-3" style="height: 90px; font-size: 2.2rem;">
-                    <img class="header-shot" src="images/projets/metrix.png" alt="Capture de l'addon Metrix dans Blender" onload="this.classList.add('loaded')" onerror="this.remove()">
-                    <i class="fa-solid fa-cube"></i>
-                    <div class="header-overlay-text">Mars – Mai 2026</div>
-                </div>
+            <article id="proj-metrix" class="entry reveal">
+                <p class="entry-date">Mars – Mai 2026</p>
 
-                <div class="card-body">
+                <div class="entry-body">
                     <h3>
                         <span class="lang-fr">Stage — Vectory3 · Voorburg, Pays-Bas</span>
                         <span class="lang-en hidden">Internship — Vectory3 · Voorburg, Netherlands</span>
@@ -238,32 +243,38 @@
                         <span class="lang-en hidden">Developed <strong>Metrix – Cylinder Standalone</strong>, a Blender Python addon for computing anatomical metrics on 3D scans.</span>
                     </p>
 
-
-                    <button class="expand-btn hover-trigger" onclick="toggleDetails('exp-vectory3-details', this)">
+                    <button class="expand-btn" type="button" aria-expanded="false" aria-controls="exp-vectory3-details" onclick="toggleDetails('exp-vectory3-details', this)">
                         <span class="lang-fr">Détails</span>
                         <span class="lang-en hidden">Details</span>
-                        <i class="fa-solid fa-chevron-down"></i>
+                        <svg class="icon" aria-hidden="true"><use href="icons.svg#chevron-down"></use></svg>
                     </button>
 
                     <div id="exp-vectory3-details" class="details-content hidden">
                         <ul class="styled-list">
-                            <li data-fr="Pipeline de traitement 3D en 6 étapes" data-en="6-step 3D processing pipeline"></li>
-                            <li data-fr="Calcul de volume, surface et circonférence par zone anatomique" data-en="Volume, surface area and circumference per anatomical zone"></li>
-                            <li data-fr="Système d'export multi-fichiers ZIP" data-en="Multi-file ZIP export system"></li>
-                            <li data-fr="Documentation technique et guide utilisateur" data-en="Technical documentation and user guide"></li>
-                            <li data-fr="Résultat : addon livré au dirigeant de Vectory3, qui l'a présenté à des médecins" data-en="Outcome: addon delivered to the CEO of Vectory3, who presented it to doctors"></li>
+                            <li data-fr="Pipeline de traitement 3D en 6 étapes" data-en="6-step 3D processing pipeline">Pipeline de traitement 3D en 6 étapes</li>
+                            <li data-fr="Calcul de volume, surface et circonférence par zone anatomique" data-en="Volume, surface area and circumference per anatomical zone">Calcul de volume, surface et circonférence par zone anatomique</li>
+                            <li data-fr="Système d'export multi-fichiers ZIP" data-en="Multi-file ZIP export system">Système d'export multi-fichiers ZIP</li>
+                            <li data-fr="Documentation technique et guide utilisateur" data-en="Technical documentation and user guide">Documentation technique et guide utilisateur</li>
+                            <li data-fr="Résultat : addon livré au dirigeant de Vectory3, qui l'a présenté à des médecins" data-en="Outcome: addon delivered to the CEO of Vectory3, who presented it to doctors">Résultat : addon livré au dirigeant de Vectory3, qui l'a présenté à des médecins</li>
                         </ul>
                     </div>
                 </div>
-            </div>
+
+                <div class="shot shot--cyan">
+                    <img class="header-shot" src="images/projets/metrix.png" alt="Capture de l'addon Metrix dans Blender" loading="lazy" onload="this.classList.add('loaded')" onerror="this.remove()">
+                    <p class="shot-figure">
+                        <span class="figure-num">6</span>
+                        <span class="figure-label"><span class="lang-fr">étapes de traitement 3D</span><span class="lang-en hidden">3D processing steps</span></span>
+                    </p>
+                </div>
+            </article>
         </div>
     </section>
 
     <section id="projets" class="section">
         <div class="container">
-            <div class="section-header">
-                <h2 class="gradient-title glitch-hover" data-text-fr="Mes projets" data-text-en="My projects" data-fr="Mes projets" data-en="My projects">Mes projets</h2>
-                <div class="line"></div>
+            <div class="section-head section-head--split">
+                <h2 data-fr="Mes projets" data-en="My projects">Mes projets</h2>
 
                 <p class="section-desc">
                     <span class="lang-fr">Une sélection de projets qui illustrent mon travail en développement logiciel, données et IA.</span>
@@ -271,24 +282,24 @@
                 </p>
             </div>
 
-            <div class="project-switcher">
-                <button id="btn-prog" class="switcher-btn active hover-trigger">
-                    <i class="fa-solid fa-code"></i>
+            <div class="project-switcher" role="tablist" aria-label="Catégories de projets">
+                <button id="btn-prog" class="switcher-btn active" type="button" role="tab" aria-selected="true" aria-controls="prog-projects">
+                    <svg class="icon" aria-hidden="true"><use href="icons.svg#code"></use></svg>
                     <span data-fr="Développement" data-en="Development">Développement</span>
                 </button>
 
-                <button id="btn-life" class="switcher-btn hover-trigger">
-                    <i class="fa-solid fa-heart"></i>
+                <button id="btn-life" class="switcher-btn" type="button" role="tab" aria-selected="false" aria-controls="life-projects" tabindex="-1">
+                    <svg class="icon" aria-hidden="true"><use href="icons.svg#heart"></use></svg>
                     <span data-fr="Projets de vie" data-en="Life Projects">Projets de vie</span>
                 </button>
             </div>
 
-            <div id="prog-projects" class="projects-grid">
-                <div id="proj-peer" class="card project-card reveal spotlight hover-trigger">
-                    <div class="project-header-visual gradient-1">
-                        <img class="header-shot" src="images/projets/evaluation-pairs.png" alt="Capture de la plateforme d'évaluation entre pairs" onload="this.classList.add('loaded')" onerror="this.remove()">
-                        <i class="fa-solid fa-users-gear"></i>
-                        <div class="header-overlay-text">Django 5.2 · HTMX</div>
+            <div id="prog-projects" class="projects-grid" role="tabpanel" aria-labelledby="btn-prog">
+                <article id="proj-peer" class="card project-card span-6 reveal">
+                    <div class="shot shot--violet">
+                        <img class="header-shot" src="images/projets/evaluation-pairs.png" alt="Capture de la plateforme d'évaluation entre pairs" loading="lazy" onload="this.classList.add('loaded')" onerror="this.remove()">
+                        <svg class="shot-icon" aria-hidden="true"><use href="icons.svg#users"></use></svg>
+                        <ul class="shot-meta"><li>Django 5.2</li><li>HTMX</li></ul>
                     </div>
 
                     <div class="card-body">
@@ -303,29 +314,31 @@
                             <span class="lang-en hidden">Built a peer-evaluation platform with a key constraint: it must run on a locked-down workstation, without administrator rights or prior installation.</span>
                         </p>
 
-
-                        <button class="expand-btn hover-trigger" onclick="toggleDetails('peer-evaluation-details', this)">
+                        <button class="expand-btn" type="button" aria-expanded="false" aria-controls="peer-evaluation-details" onclick="toggleDetails('peer-evaluation-details', this)">
                             <span class="lang-fr">Détails techniques</span>
                             <span class="lang-en hidden">Technical details</span>
-                            <i class="fa-solid fa-chevron-down"></i>
+                            <svg class="icon" aria-hidden="true"><use href="icons.svg#chevron-down"></use></svg>
                         </button>
 
                         <div id="peer-evaluation-details" class="details-content hidden">
                             <ul class="styled-list">
-                                <li data-fr="Distribution autonome avec environnement Python embarqué et serveur Waitress" data-en="Standalone distribution with an embedded Python runtime and Waitress server"></li>
-                                <li data-fr="Base SQLite et binaire Tailwind autonome : aucun besoin de Docker ou Node.js sur le poste cible" data-en="SQLite database and standalone Tailwind binary: no Docker or Node.js required on the target workstation"></li>
-                                <li data-fr="Affectations construites avec contraintes strictes et souples, sans auto-évaluation et avec équilibrage de la charge" data-en="Assignments built with hard and soft constraints, preventing self-evaluation and balancing workloads"></li>
-                                <li data-fr="Django 5.2 et HTMX : interface rendue côté serveur, sans SPA ni API REST lourde" data-en="Django 5.2 and HTMX: server-rendered interface, without an SPA or a heavyweight REST API"></li>
+                                <li data-fr="Distribution autonome avec environnement Python embarqué et serveur Waitress" data-en="Standalone distribution with an embedded Python runtime and Waitress server">Distribution autonome avec environnement Python embarqué et serveur Waitress</li>
+                                <li data-fr="Base SQLite et binaire Tailwind autonome : aucun besoin de Docker ou Node.js sur le poste cible" data-en="SQLite database and standalone Tailwind binary: no Docker or Node.js required on the target workstation">Base SQLite et binaire Tailwind autonome : aucun besoin de Docker ou Node.js sur le poste cible</li>
+                                <li data-fr="Affectations construites avec contraintes strictes et souples, sans auto-évaluation et avec équilibrage de la charge" data-en="Assignments built with hard and soft constraints, preventing self-evaluation and balancing workloads">Affectations construites avec contraintes strictes et souples, sans auto-évaluation et avec équilibrage de la charge</li>
+                                <li data-fr="Django 5.2 et HTMX : interface rendue côté serveur, sans SPA ni API REST lourde" data-en="Django 5.2 and HTMX: server-rendered interface, without an SPA or a heavyweight REST API">Django 5.2 et HTMX : interface rendue côté serveur, sans SPA ni API REST lourde</li>
                             </ul>
                         </div>
                     </div>
-                </div>
+                </article>
 
-                <div id="proj-chess-insights" class="card project-card reveal delay-100 spotlight hover-trigger">
-                    <div class="project-header-visual gradient-2">
-                        <img class="header-shot" src="images/projets/chess-insights.png" alt="Capture du tableau de bord Chess Insights" onload="this.classList.add('loaded')" onerror="this.remove()">
-                        <i class="fa-solid fa-chess-knight"></i>
-                        <div class="header-overlay-text">Data Engineering · ML</div>
+                <article id="proj-chess-insights" class="card project-card span-6 reveal">
+                    <div class="shot shot--cyan">
+                        <img class="header-shot" src="images/projets/chess-insights.png" alt="Capture du tableau de bord Chess Insights" loading="lazy" onload="this.classList.add('loaded')" onerror="this.remove()">
+                        <p class="shot-figure">
+                            <span class="figure-num">11 000+</span>
+                            <span class="figure-label"><span class="lang-fr">parties analysées</span><span class="lang-en hidden">games analysed</span></span>
+                        </p>
+                        <ul class="shot-meta"><li>Data Engineering</li><li>ML</li></ul>
                     </div>
 
                     <div class="card-body">
@@ -340,30 +353,32 @@
                             <span class="lang-en hidden">End-to-end pipeline over 11,000+ games: collection, data enrichment, analysis and training a model that estimates the risk of making a mistake.</span>
                         </p>
 
-
-                        <button class="expand-btn hover-trigger" onclick="toggleDetails('chess-insights-details', this)">
+                        <button class="expand-btn" type="button" aria-expanded="false" aria-controls="chess-insights-details" onclick="toggleDetails('chess-insights-details', this)">
                             <span class="lang-fr">Détails techniques</span>
                             <span class="lang-en hidden">Technical details</span>
-                            <i class="fa-solid fa-chevron-down"></i>
+                            <svg class="icon" aria-hidden="true"><use href="icons.svg#chevron-down"></use></svg>
                         </button>
 
                         <div id="chess-insights-details" class="details-content hidden">
                             <ul class="styled-list">
-                                <li data-fr="Collecte et parsing parallélisés avec ThreadPoolExecutor ; stockage des données en Parquet" data-en="Parallel ingestion and parsing with ThreadPoolExecutor; data stored in Parquet"></li>
-                                <li data-fr="Évaluations locales des positions avec Stockfish" data-en="Local position evaluations with Stockfish"></li>
-                                <li data-fr="Comparaison de LightGBM à une baseline de régression logistique" data-en="LightGBM compared with a logistic-regression baseline"></li>
-                                <li data-fr="PR-AUC : 0,198 pour LightGBM contre 0,169 pour la régression logistique ; gain de 0,029 (IC 95 % : +0,011 à +0,049), positif sur 1 000 rééchantillonnages bootstrap par partie" data-en="PR-AUC: 0.198 for LightGBM versus 0.169 for logistic regression; a 0.029 gain (95% CI: +0.011 to +0.049), positive across 1,000 game-level bootstrap resamples"></li>
-                                <li data-fr="SHAP met en évidence une zone de risque accrue autour de 70–80 % de probabilité de gain ; il s'agit d'une association observée, pas d'un lien causal" data-en="SHAP highlights a higher-risk zone around 70–80% win probability; this is an observed association, not a causal relationship"></li>
+                                <li data-fr="Collecte et parsing parallélisés avec ThreadPoolExecutor ; stockage des données en Parquet" data-en="Parallel ingestion and parsing with ThreadPoolExecutor; data stored in Parquet">Collecte et parsing parallélisés avec ThreadPoolExecutor ; stockage des données en Parquet</li>
+                                <li data-fr="Évaluations locales des positions avec Stockfish" data-en="Local position evaluations with Stockfish">Évaluations locales des positions avec Stockfish</li>
+                                <li data-fr="Comparaison de LightGBM à une baseline de régression logistique" data-en="LightGBM compared with a logistic-regression baseline">Comparaison de LightGBM à une baseline de régression logistique</li>
+                                <li data-fr="PR-AUC : 0,198 pour LightGBM contre 0,169 pour la régression logistique ; gain de 0,029 (IC 95 % : +0,011 à +0,049), positif sur 1 000 rééchantillonnages bootstrap par partie" data-en="PR-AUC: 0.198 for LightGBM versus 0.169 for logistic regression; a 0.029 gain (95% CI: +0.011 to +0.049), positive across 1,000 game-level bootstrap resamples">PR-AUC : 0,198 pour LightGBM contre 0,169 pour la régression logistique ; gain de 0,029 (IC 95 % : +0,011 à +0,049), positif sur 1 000 rééchantillonnages bootstrap par partie</li>
+                                <li data-fr="SHAP met en évidence une zone de risque accrue autour de 70–80 % de probabilité de gain ; il s'agit d'une association observée, pas d'un lien causal" data-en="SHAP highlights a higher-risk zone around 70–80% win probability; this is an observed association, not a causal relationship">SHAP met en évidence une zone de risque accrue autour de 70–80 % de probabilité de gain ; il s'agit d'une association observée, pas d'un lien causal</li>
                             </ul>
                         </div>
                     </div>
-                </div>
+                </article>
 
-                <div id="proj-rag" class="card project-card reveal delay-200 spotlight hover-trigger">
-                    <div class="project-header-visual gradient-3">
-                        <img class="header-shot" src="images/projets/rag-doc-assistant.png" alt="Capture de RAG Doc Assistant" onload="this.classList.add('loaded')" onerror="this.remove()">
-                        <i class="fa-solid fa-file-circle-question"></i>
-                        <div class="header-overlay-text">RAG · Test-Driven Retrieval</div>
+                <article id="proj-rag" class="card project-card span-4 reveal">
+                    <div class="shot shot--cyan">
+                        <img class="header-shot" src="images/projets/rag-doc-assistant.png" alt="Capture de RAG Doc Assistant" loading="lazy" onload="this.classList.add('loaded')" onerror="this.remove()">
+                        <p class="shot-figure">
+                            <span class="figure-num"><span class="lang-fr">0,667</span><span class="lang-en hidden">0.667</span></span>
+                            <span class="figure-label"><span class="lang-fr">hit@5 sur 21 questions</span><span class="lang-en hidden">hit@5 over 21 questions</span></span>
+                        </p>
+                        <ul class="shot-meta"><li>RAG</li><li>Test-Driven Retrieval</li></ul>
                     </div>
 
                     <div class="card-body">
@@ -378,16 +393,15 @@
                             <span class="lang-en hidden">Document question-answering assistant designed around source traceability and measurable retrieval evaluation.</span>
                         </p>
 
-
                         <div class="card-actions">
-                            <button class="expand-btn hover-trigger" onclick="toggleDetails('rag-details', this)">
+                            <button class="expand-btn" type="button" aria-expanded="false" aria-controls="rag-details" onclick="toggleDetails('rag-details', this)">
                                 <span class="lang-fr">Détails techniques</span>
                                 <span class="lang-en hidden">Technical details</span>
-                                <i class="fa-solid fa-chevron-down"></i>
+                                <svg class="icon" aria-hidden="true"><use href="icons.svg#chevron-down"></use></svg>
                             </button>
 
-                            <a href="https://github.com/Antonin-Le-Donne/doc-assistant" target="_blank" rel="noopener noreferrer" class="repo-link hover-trigger">
-                                <i class="fa-brands fa-github"></i>
+                            <a href="https://github.com/Antonin-Le-Donne/doc-assistant" target="_blank" rel="noopener noreferrer" class="repo-link">
+                                <span class="brand-logo logo-github" aria-hidden="true"></span>
                                 <span class="lang-fr">Voir le code</span>
                                 <span class="lang-en hidden">View code</span>
                             </a>
@@ -395,25 +409,19 @@
 
                         <div id="rag-details" class="details-content hidden">
                             <ul class="styled-list">
-                                <li data-fr="Jeu de référence de 21 questions défini avant l'implémentation du système de retrieval" data-en="A 21-question reference set defined before implementing the retrieval system"></li>
-                                <li data-fr="Mesures de recherche : hit@5 = 0,667 et MRR = 0,543" data-en="Retrieval metrics: hit@5 = 0.667 and MRR = 0.543"></li>
-                                <li data-fr="Réponses accompagnées de références vers le document source et la section ou page concernée" data-en="Answers include references to the source document and the relevant section or page"></li>
-                                <li data-fr="Limites identifiées sur les tableaux, les listes et les questions sans réponse dans les sources" data-en="Known limitations with tables, lists and questions that cannot be answered from the sources"></li>
-                                <li data-fr="Le refus reste dépendant du LLM et la qualité des réponses n'a pas encore été mesurée" data-en="Refusal behavior still depends on the LLM, and answer quality has not yet been measured"></li>
+                                <li data-fr="Jeu de référence de 21 questions défini avant l'implémentation du système de retrieval" data-en="A 21-question reference set defined before implementing the retrieval system">Jeu de référence de 21 questions défini avant l'implémentation du système de retrieval</li>
+                                <li data-fr="Mesures de recherche : hit@5 = 0,667 et MRR = 0,543" data-en="Retrieval metrics: hit@5 = 0.667 and MRR = 0.543">Mesures de recherche : hit@5 = 0,667 et MRR = 0,543</li>
+                                <li data-fr="Réponses accompagnées de références vers le document source et la section ou page concernée" data-en="Answers include references to the source document and the relevant section or page">Réponses accompagnées de références vers le document source et la section ou page concernée</li>
+                                <li data-fr="Limites identifiées sur les tableaux, les listes et les questions sans réponse dans les sources" data-en="Known limitations with tables, lists and questions that cannot be answered from the sources">Limites identifiées sur les tableaux, les listes et les questions sans réponse dans les sources</li>
+                                <li data-fr="Le refus reste dépendant du LLM et la qualité des réponses n'a pas encore été mesurée" data-en="Refusal behavior still depends on the LLM, and answer quality has not yet been measured">Le refus reste dépendant du LLM et la qualité des réponses n'a pas encore été mesurée</li>
                             </ul>
                         </div>
                     </div>
-                </div>
+                </article>
 
-                <div id="proj-chess-app" class="card project-card reveal delay-300 spotlight hover-trigger">
-                    <div class="project-img-wrapper">
-                        <img src="images/Chess_App_Logo.png" alt="Chess App">
-
-                        <div class="project-overlay">
-                            <a href="https://github.com/Antonin-Le-Donne/Chess-App" target="_blank" rel="noopener noreferrer" class="btn-icon hover-trigger" aria-label="Voir Chess App sur GitHub">
-                                <i class="fa-brands fa-github"></i>
-                            </a>
-                        </div>
+                <article id="proj-chess-app" class="card project-card span-4 reveal">
+                    <div class="shot shot--image">
+                        <img class="header-shot loaded" src="images/Chess_App_Logo.png" alt="Chess App" width="1536" height="1024" loading="lazy" decoding="async">
                     </div>
 
                     <div class="card-body">
@@ -428,28 +436,35 @@
                             <span class="lang-en hidden">Python chess application with a graphical interface, time controls and game rules.</span>
                         </p>
 
+                        <div class="card-actions">
+                            <button class="expand-btn" type="button" aria-expanded="false" aria-controls="chess-details" onclick="toggleDetails('chess-details', this)">
+                                <span class="lang-fr">Détails</span>
+                                <span class="lang-en hidden">Details</span>
+                                <svg class="icon" aria-hidden="true"><use href="icons.svg#chevron-down"></use></svg>
+                            </button>
 
-                        <button class="expand-btn hover-trigger" onclick="toggleDetails('chess-details', this)">
-                            <span class="lang-fr">Détails</span>
-                            <span class="lang-en hidden">Details</span>
-                            <i class="fa-solid fa-chevron-down"></i>
-                        </button>
+                            <a href="https://github.com/Antonin-Le-Donne/Chess-App" target="_blank" rel="noopener noreferrer" class="repo-link">
+                                <span class="brand-logo logo-github" aria-hidden="true"></span>
+                                <span class="lang-fr">Voir le code<span class="visually-hidden"> de Chess App sur GitHub</span></span>
+                                <span class="lang-en hidden">View code<span class="visually-hidden"> of Chess App on GitHub</span></span>
+                            </a>
+                        </div>
 
                         <div id="chess-details" class="details-content hidden">
                             <ul class="styled-list">
-                                <li data-fr="Échiquier interactif et gestion des déplacements" data-en="Interactive board and move handling"></li>
-                                <li data-fr="Thèmes visuels personnalisables" data-en="Customizable visual themes"></li>
-                                <li data-fr="Interface multi-fenêtres et gestion des parties" data-en="Multi-window interface and game management"></li>
+                                <li data-fr="Échiquier interactif et gestion des déplacements" data-en="Interactive board and move handling">Échiquier interactif et gestion des déplacements</li>
+                                <li data-fr="Thèmes visuels personnalisables" data-en="Customizable visual themes">Thèmes visuels personnalisables</li>
+                                <li data-fr="Interface multi-fenêtres et gestion des parties" data-en="Multi-window interface and game management">Interface multi-fenêtres et gestion des parties</li>
                             </ul>
                         </div>
                     </div>
-                </div>
+                </article>
 
-                <div id="proj-besoins" class="card project-card reveal delay-100 spotlight hover-trigger">
-                    <div class="project-header-visual gradient-1">
-                        <img class="header-shot" src="images/projets/recueil-besoins.png" alt="Extrait du cahier des charges" onload="this.classList.add('loaded')" onerror="this.remove()">
-                        <i class="fa-solid fa-file-contract"></i>
-                        <div class="header-overlay-text" data-fr="Analyse du besoin" data-en="Needs analysis">Analyse du besoin</div>
+                <article id="proj-besoins" class="card project-card span-4 reveal">
+                    <div class="shot shot--violet">
+                        <img class="header-shot" src="images/projets/recueil-besoins.png" alt="Extrait du cahier des charges" loading="lazy" onload="this.classList.add('loaded')" onerror="this.remove()">
+                        <svg class="shot-icon" aria-hidden="true"><use href="icons.svg#clipboard-list"></use></svg>
+                        <ul class="shot-meta"><li data-fr="Analyse du besoin" data-en="Needs analysis">Analyse du besoin</li></ul>
                     </div>
 
                     <div class="card-body">
@@ -464,11 +479,10 @@
                             <span class="lang-en hidden">Client prospecting and gathering technical requirements for a professional project.</span>
                         </p>
 
-
-                        <button class="expand-btn hover-trigger" onclick="toggleDetails('sae1-details', this)">
+                        <button class="expand-btn" type="button" aria-expanded="false" aria-controls="sae1-details" onclick="toggleDetails('sae1-details', this)">
                             <span class="lang-fr">Détails</span>
                             <span class="lang-en hidden">Details</span>
-                            <i class="fa-solid fa-chevron-down"></i>
+                            <svg class="icon" aria-hidden="true"><use href="icons.svg#chevron-down"></use></svg>
                         </button>
 
                         <div id="sae1-details" class="details-content hidden">
@@ -478,13 +492,13 @@
                             </p>
                         </div>
                     </div>
-                </div>
+                </article>
 
-                <div id="proj-merlin" class="card project-card reveal delay-200 spotlight hover-trigger">
-                    <div class="project-header-visual gradient-3">
-                        <img class="header-shot" src="images/projets/le-roi-merlin.png" alt="Capture du site Le Roi Merlin" onload="this.classList.add('loaded')" onerror="this.remove()">
-                        <i class="fa-solid fa-cart-shopping"></i>
-                        <div class="header-overlay-text">PHP · MySQL</div>
+                <article id="proj-merlin" class="card project-card span-6 reveal">
+                    <div class="shot shot--violet">
+                        <img class="header-shot" src="images/projets/le-roi-merlin.png" alt="Capture du site Le Roi Merlin" loading="lazy" onload="this.classList.add('loaded')" onerror="this.remove()">
+                        <svg class="shot-icon" aria-hidden="true"><use href="icons.svg#shopping-cart"></use></svg>
+                        <ul class="shot-meta"><li>PHP</li><li>MySQL</li></ul>
                     </div>
 
                     <div class="card-body">
@@ -499,30 +513,29 @@
                             <span class="lang-en hidden">E-commerce website built from scratch as a team for a fictional client: database, PHP business logic and user interface.</span>
                         </p>
 
-
-                        <button class="expand-btn hover-trigger" onclick="toggleDetails('merlin-details', this)">
+                        <button class="expand-btn" type="button" aria-expanded="false" aria-controls="merlin-details" onclick="toggleDetails('merlin-details', this)">
                             <span class="lang-fr">Détails</span>
                             <span class="lang-en hidden">Details</span>
-                            <i class="fa-solid fa-chevron-down"></i>
+                            <svg class="icon" aria-hidden="true"><use href="icons.svg#chevron-down"></use></svg>
                         </button>
 
                         <div id="merlin-details" class="details-content hidden">
                             <ul class="styled-list">
-                                <li data-fr="Aucun framework ni modèle de départ : tout le site a été construit de zéro" data-en="No framework or starter template: the whole site was built from scratch"></li>
-                                <li data-fr="Base de données MySQL modélisée par l'équipe et administrée avec phpMyAdmin" data-en="MySQL database modelled by the team and managed with phpMyAdmin"></li>
-                                <li data-fr="Logique métier côté serveur en PHP, connectée à la base" data-en="Server-side business logic in PHP, connected to the database"></li>
-                                <li data-fr="Interface front-end en HTML, CSS et JavaScript" data-en="Front-end interface in HTML, CSS and JavaScript"></li>
-                                <li data-fr="Travail en équipe : répartition des tâches entre base de données, back-end et interface" data-en="Teamwork: tasks split between database, back-end and interface"></li>
+                                <li data-fr="Aucun framework ni modèle de départ : tout le site a été construit de zéro" data-en="No framework or starter template: the whole site was built from scratch">Aucun framework ni modèle de départ : tout le site a été construit de zéro</li>
+                                <li data-fr="Base de données MySQL modélisée par l'équipe et administrée avec phpMyAdmin" data-en="MySQL database modelled by the team and managed with phpMyAdmin">Base de données MySQL modélisée par l'équipe et administrée avec phpMyAdmin</li>
+                                <li data-fr="Logique métier côté serveur en PHP, connectée à la base" data-en="Server-side business logic in PHP, connected to the database">Logique métier côté serveur en PHP, connectée à la base</li>
+                                <li data-fr="Interface front-end en HTML, CSS et JavaScript" data-en="Front-end interface in HTML, CSS and JavaScript">Interface front-end en HTML, CSS et JavaScript</li>
+                                <li data-fr="Travail en équipe : répartition des tâches entre base de données, back-end et interface" data-en="Teamwork: tasks split between database, back-end and interface">Travail en équipe : répartition des tâches entre base de données, back-end et interface</li>
                             </ul>
                         </div>
                     </div>
-                </div>
+                </article>
 
-                <div id="proj-bomberman" class="card project-card reveal delay-300 spotlight hover-trigger">
-                    <div class="project-header-visual gradient-2">
-                        <img class="header-shot" src="images/projets/bomberman.png" alt="Capture du jeu Bomberman" onload="this.classList.add('loaded')" onerror="this.remove()">
-                        <i class="fa-solid fa-bomb"></i>
-                        <div class="header-overlay-text">Godot 4 · GDScript</div>
+                <article id="proj-bomberman" class="card project-card span-6 reveal">
+                    <div class="shot shot--cyan">
+                        <img class="header-shot" src="images/projets/bomberman.png" alt="Capture du jeu Bomberman" loading="lazy" onload="this.classList.add('loaded')" onerror="this.remove()">
+                        <svg class="shot-icon" aria-hidden="true"><use href="icons.svg#bomb"></use></svg>
+                        <ul class="shot-meta"><li>Godot 4</li><li>GDScript</li></ul>
                     </div>
 
                     <div class="card-body">
@@ -537,50 +550,49 @@
                             <span class="lang-en hidden">Team remake of the NES Bomberman campaign mode in Godot 4: grid, bombs, enemies, power-ups and a hidden exit door.</span>
                         </p>
 
-
-                        <button class="expand-btn hover-trigger" onclick="toggleDetails('bomberman-details', this)">
+                        <button class="expand-btn" type="button" aria-expanded="false" aria-controls="bomberman-details" onclick="toggleDetails('bomberman-details', this)">
                             <span class="lang-fr">Détails techniques</span>
                             <span class="lang-en hidden">Technical details</span>
-                            <i class="fa-solid fa-chevron-down"></i>
+                            <svg class="icon" aria-hidden="true"><use href="icons.svg#chevron-down"></use></svg>
                         </button>
 
                         <div id="bomberman-details" class="details-content hidden">
                             <ul class="styled-list">
-                                <li data-fr="Règles du jeu original : explosions en croix, réactions en chaîne entre bombes, briques destructibles et blocs fixes" data-en="Original rules: cross-shaped blasts, chain reactions between bombs, destructible bricks and fixed blocks"></li>
-                                <li data-fr="Mode campagne : éliminer tous les ennemis, puis trouver la porte cachée sous une brique ; chrono et vies" data-en="Campaign mode: defeat every enemy, then find the exit hidden under a brick; timer and lives"></li>
-                                <li data-fr="Noyau commun (grille, joueur, bombes, bonus) réutilisable par un mode multijoueur optionnel" data-en="Shared core (grid, player, bombs, power-ups) reusable by an optional multiplayer mode"></li>
-                                <li data-fr="Travail à plusieurs sous Git : petites scènes avec un seul responsable, conventions de nommage communes, une branche par fonctionnalité" data-en="Team workflow on Git: small scenes with a single owner, shared naming conventions, one branch per feature"></li>
-                                <li data-fr="Suite d'un premier jeu réalisé seul sous Godot (casse-brique) : physique, signaux et singletons" data-en="Follows a first solo Godot game (a breakout clone): physics, signals and singletons"></li>
+                                <li data-fr="Règles du jeu original : explosions en croix, réactions en chaîne entre bombes, briques destructibles et blocs fixes" data-en="Original rules: cross-shaped blasts, chain reactions between bombs, destructible bricks and fixed blocks">Règles du jeu original : explosions en croix, réactions en chaîne entre bombes, briques destructibles et blocs fixes</li>
+                                <li data-fr="Mode campagne : éliminer tous les ennemis, puis trouver la porte cachée sous une brique ; chrono et vies" data-en="Campaign mode: defeat every enemy, then find the exit hidden under a brick; timer and lives">Mode campagne : éliminer tous les ennemis, puis trouver la porte cachée sous une brique ; chrono et vies</li>
+                                <li data-fr="Noyau commun (grille, joueur, bombes, bonus) réutilisable par un mode multijoueur optionnel" data-en="Shared core (grid, player, bombs, power-ups) reusable by an optional multiplayer mode">Noyau commun (grille, joueur, bombes, bonus) réutilisable par un mode multijoueur optionnel</li>
+                                <li data-fr="Travail à plusieurs sous Git : petites scènes avec un seul responsable, conventions de nommage communes, une branche par fonctionnalité" data-en="Team workflow on Git: small scenes with a single owner, shared naming conventions, one branch per feature">Travail à plusieurs sous Git : petites scènes avec un seul responsable, conventions de nommage communes, une branche par fonctionnalité</li>
+                                <li data-fr="Suite d'un premier jeu réalisé seul sous Godot (casse-brique) : physique, signaux et singletons" data-en="Follows a first solo Godot game (a breakout clone): physics, signals and singletons">Suite d'un premier jeu réalisé seul sous Godot (casse-brique) : physique, signaux et singletons</li>
                             </ul>
                         </div>
                     </div>
-                </div>
+                </article>
             </div>
 
-            <div id="life-projects" class="projects-grid hidden">
+            <div id="life-projects" class="projects-grid" role="tabpanel" aria-labelledby="btn-life">
 
-                <div id="proj-sunken" class="card project-card sv-card reveal spotlight hover-trigger">
+                <article id="proj-sunken" class="card project-card sv-card span-12">
                     <div class="sv-layout">
                         <div class="sv-gallery">
                             <div class="sv-gallery-main">
-                                <img src="images/character with weapon.gif" alt="Sunken Vigil — Personnage principal animé">
+                                <img src="images/character with weapon.gif" alt="Sunken Vigil — Personnage principal animé" width="124" height="124" loading="lazy">
                             </div>
 
                             <div class="sv-gallery-pair">
                                 <div class="sv-img-wrap">
-                                    <img src="images/veleth - the blind sentinel1.png" alt="Véleth – The Blind Sentinel (pose 1)">
+                                    <img src="images/veleth - the blind sentinel1.png" alt="Véleth – The Blind Sentinel (pose 1)" width="256" height="256" loading="lazy">
                                 </div>
-                                <div class="sv-img-wrap" style="align-items: flex-end;">
-                                    <img src="images/veleth - the blind sentinel2.png" alt="Véleth – The Blind Sentinel (pose 2)">
+                                <div class="sv-img-wrap sv-img-wrap--low">
+                                    <img src="images/veleth - the blind sentinel2.png" alt="Véleth – The Blind Sentinel (pose 2)" width="256" height="256" loading="lazy">
                                 </div>
                             </div>
 
                             <div class="sv-gallery-pair sv-tiles">
                                 <div class="sv-img-wrap">
-                                    <img src="images/tile simple.png" alt="Tileset de base">
+                                    <img src="images/tile simple.png" alt="Tileset de base" width="131" height="131" loading="lazy">
                                 </div>
                                 <div class="sv-img-wrap">
-                                    <img src="images/tile avec glow bleu.png" alt="Tileset avec effets lumineux">
+                                    <img src="images/tile avec glow bleu.png" alt="Tileset avec effets lumineux" width="131" height="131" loading="lazy">
                                 </div>
                             </div>
                         </div>
@@ -589,7 +601,7 @@
                             <div class="sv-title-row">
                                 <h3>Sunken Vigil</h3>
                                 <span class="sv-badge">
-                                    <i class="fa-solid fa-star"></i>
+                                    <svg class="icon" aria-hidden="true"><use href="icons.svg#star"></use></svg>
                                     <span class="lang-fr">Projet solo</span>
                                     <span class="lang-en hidden">Solo project</span>
                                 </span>
@@ -604,72 +616,71 @@
                                 <span class="lang-en hidden">Sunken Vigil is a lovecraftian boss rush developed entirely solo — code, pixel art, and art direction. Play as the last Diver of an Order three hundred years old — not the best, just the last one alive. In the abyss, the Watchers awaken one by one, in an order that is not random. Descend. Face them. And ignore the persistent feeling that something, somewhere, never stopped watching you.</span>
                             </p>
 
-
-                            <button class="expand-btn hover-trigger" onclick="toggleDetails('sv-details', this)">
-                                <span class="lang-fr">Systèmes & détails</span>
-                                <span class="lang-en hidden">Systems & details</span>
-                                <i class="fa-solid fa-chevron-down"></i>
+                            <button class="expand-btn" type="button" aria-expanded="false" aria-controls="sv-details" onclick="toggleDetails('sv-details', this)">
+                                <span class="lang-fr">Systèmes &amp; détails</span>
+                                <span class="lang-en hidden">Systems &amp; details</span>
+                                <svg class="icon" aria-hidden="true"><use href="icons.svg#chevron-down"></use></svg>
                             </button>
 
                             <div id="sv-details" class="details-content hidden">
                                 <ul class="styled-list">
-                                    <li data-fr="10 boss inspirés des abysses, chacun avec 2 phases" data-en="10 abyss-inspired bosses, each with 2 phases"></li>
-                                    <li data-fr="Mouvement 8 directions, dash avec i-frames, stamina en 3 segments" data-en="8-direction movement, dash with i-frames, 3-segment stamina bar"></li>
-                                    <li data-fr="Système de combo" data-en="Combo system"></li>
-                                    <li data-fr="Boss final (Sans-Nom) : IA comportementale qui analyse et s'adapte aux habitudes du joueur" data-en="Final boss (The Nameless): behavioral AI that analyzes and adapts to the player's patterns"></li>
-                                    <li data-fr="Niveaux créés avec Tiled + pytmx" data-en="Levels built with Tiled + pytmx"></li>
-                                    <li data-fr="Sprites réalisés avec Libresprite" data-en="Sprites crafted with Libresprite"></li>
+                                    <li data-fr="10 boss inspirés des abysses, chacun avec 2 phases" data-en="10 abyss-inspired bosses, each with 2 phases">10 boss inspirés des abysses, chacun avec 2 phases</li>
+                                    <li data-fr="Mouvement 8 directions, dash avec i-frames, stamina en 3 segments" data-en="8-direction movement, dash with i-frames, 3-segment stamina bar">Mouvement 8 directions, dash avec i-frames, stamina en 3 segments</li>
+                                    <li data-fr="Système de combo" data-en="Combo system">Système de combo</li>
+                                    <li data-fr="Boss final (Sans-Nom) : IA comportementale qui analyse et s'adapte aux habitudes du joueur" data-en="Final boss (The Nameless): behavioral AI that analyzes and adapts to the player's patterns">Boss final (Sans-Nom) : IA comportementale qui analyse et s'adapte aux habitudes du joueur</li>
+                                    <li data-fr="Niveaux créés avec Tiled + pytmx" data-en="Levels built with Tiled + pytmx">Niveaux créés avec Tiled + pytmx</li>
+                                    <li data-fr="Sprites réalisés avec Libresprite" data-en="Sprites crafted with Libresprite">Sprites réalisés avec Libresprite</li>
                                 </ul>
                             </div>
                         </div>
                     </div>
-                </div>
+                </article>
 
-                <div class="card project-card spotlight hover-trigger">
-                    <div class="project-header-visual gradient-1">
-                        <i class="fa-solid fa-chess-knight"></i>
-                    </div>
-
+                <article class="card project-card fide-card span-4">
                     <div class="card-body">
-                        <h3 data-fr="Maître FIDE" data-en="FIDE Master">Maître FIDE</h3>
+                        <div class="chess-card-head">
+                            <svg class="chess-logo" aria-hidden="true"><use href="icons.svg#chess-king"></use></svg>
+                            <h3 data-fr="Maître FIDE" data-en="FIDE Master">Maître FIDE</h3>
+                        </div>
 
                         <p class="card-desc">
                             <span class="lang-fr">Objectif : 2300+ Elo. Rigueur, analyse et compétition.</span>
                             <span class="lang-en hidden">Goal: 2300+ Elo. Rigor, analysis, and competition.</span>
                         </p>
 
-                        <a href="https://ratings.fide.com/profile/80442099" target="_blank" class="link-text mt-2 block hover-trigger">
+                        <a href="https://ratings.fide.com/profile/80442099" target="_blank" rel="noopener noreferrer" class="link-text">
                             <span class="lang-fr">Mon profil FIDE</span>
                             <span class="lang-en hidden">My FIDE Profile</span>
+                            <svg class="icon" aria-hidden="true"><use href="icons.svg#arrow-up-right"></use></svg>
                         </a>
                     </div>
-                </div>
+                </article>
 
                 <!-- ÉCHECS EN LIGNE : classements chargés en direct (voir script.js, CHESS_ACCOUNTS) -->
-                <div id="chesscom-card" class="card project-card chess-card spotlight hover-trigger">
+                <article id="chesscom-card" class="card project-card chess-card span-4">
                     <div class="card-body">
                         <div class="chess-card-head">
-                            <div class="chess-logo chess-logo-cc"><i class="fa-solid fa-chess-pawn"></i></div>
+                            <svg class="chess-logo" aria-hidden="true"><use href="icons.svg#chess-pawn"></use></svg>
                             <div>
                                 <h3>Chess.com</h3>
-                                <a id="chesscom-link" href="https://www.chess.com/member/AntoLDonne" target="_blank" rel="noopener noreferrer" class="chess-user hover-trigger">@AntoLDonne</a>
+                                <a id="chesscom-link" href="https://www.chess.com/member/AntoLDonne" target="_blank" rel="noopener noreferrer" class="chess-user">@AntoLDonne</a>
                             </div>
                         </div>
 
                         <div class="lichess-stats">
                             <div class="stat-row">
                                 <span class="stat-label">Bullet</span>
-                                <div class="progress-bar"><div id="cc-bullet-bar" style="width:0%"></div></div>
+                                <div class="progress-bar"><div id="cc-bullet-bar"></div></div>
                                 <span id="cc-bullet-rating" class="rating-num">--</span>
                             </div>
                             <div class="stat-row">
                                 <span class="stat-label">Blitz</span>
-                                <div class="progress-bar"><div id="cc-blitz-bar" style="width:0%"></div></div>
+                                <div class="progress-bar"><div id="cc-blitz-bar"></div></div>
                                 <span id="cc-blitz-rating" class="rating-num">--</span>
                             </div>
                             <div class="stat-row">
                                 <span class="stat-label" data-fr="Rapide" data-en="Rapid">Rapide</span>
-                                <div class="progress-bar"><div id="cc-rapid-bar" style="width:0%"></div></div>
+                                <div class="progress-bar"><div id="cc-rapid-bar"></div></div>
                                 <span id="cc-rapid-rating" class="rating-num">--</span>
                             </div>
                         </div>
@@ -677,37 +688,37 @@
                         <p class="chess-records" id="cc-records"></p>
 
                         <p class="chess-note">
-                            <i class="fa-solid fa-arrow-trend-up"></i>
+                            <svg class="icon" aria-hidden="true"><use href="icons.svg#trending-up"></use></svg>
                             <span class="lang-fr">Parti d'environ 400 en blitz en mars 2023.</span>
                             <span class="lang-en hidden">Started around 400 in blitz in March 2023.</span>
                         </p>
                     </div>
-                </div>
+                </article>
 
-                <div id="lichess-card" class="card project-card chess-card spotlight hover-trigger">
+                <article id="lichess-card" class="card project-card chess-card span-4">
                     <div class="card-body">
                         <div class="chess-card-head">
-                            <div class="chess-logo chess-logo-li"><i class="fa-solid fa-chess-knight"></i></div>
+                            <svg class="chess-logo" aria-hidden="true"><use href="icons.svg#chess-knight"></use></svg>
                             <div>
                                 <h3>Lichess</h3>
-                                <a id="lichess-link" href="https://lichess.org/@/DeltaKnight90" target="_blank" rel="noopener noreferrer" class="chess-user hover-trigger">@DeltaKnight90</a>
+                                <a id="lichess-link" href="https://lichess.org/@/DeltaKnight90" target="_blank" rel="noopener noreferrer" class="chess-user">@DeltaKnight90</a>
                             </div>
                         </div>
 
                         <div class="lichess-stats">
                             <div class="stat-row">
                                 <span class="stat-label">Bullet</span>
-                                <div class="progress-bar"><div id="li-bullet-bar" style="width:0%"></div></div>
+                                <div class="progress-bar"><div id="li-bullet-bar"></div></div>
                                 <span id="li-bullet-rating" class="rating-num">--</span>
                             </div>
                             <div class="stat-row">
                                 <span class="stat-label">Blitz</span>
-                                <div class="progress-bar"><div id="li-blitz-bar" style="width:0%"></div></div>
+                                <div class="progress-bar"><div id="li-blitz-bar"></div></div>
                                 <span id="li-blitz-rating" class="rating-num">--</span>
                             </div>
                             <div class="stat-row">
                                 <span class="stat-label" data-fr="Rapide" data-en="Rapid">Rapide</span>
-                                <div class="progress-bar"><div id="li-rapid-bar" style="width:0%"></div></div>
+                                <div class="progress-bar"><div id="li-rapid-bar"></div></div>
                                 <span id="li-rapid-rating" class="rating-num">--</span>
                             </div>
                         </div>
@@ -723,32 +734,29 @@
                             </div>
                         </div>
                     </div>
-                </div>
+                </article>
 
-                <p class="chess-scale-note">
+                <p class="chess-scale-note span-12">
                     <span class="lang-fr">Les barres montrent la progression vers mon objectif de 2 500 en ligne. Classements mis à jour automatiquement.</span>
                     <span class="lang-en hidden">Bars show progress towards my 2,500 online goal. Ratings update automatically.</span>
                 </p>
 
                 <!-- PLAN D'ENTRAÎNEMENT -->
-                <div id="chess-plan" class="card project-card chess-plan-card spotlight hover-trigger">
+                <article id="chess-plan" class="card project-card chess-plan-card span-12">
                     <div class="card-body">
-                        <div class="chess-card-head">
-                            <div class="icon-box"><i class="fa-solid fa-chess-board"></i></div>
-                            <div>
-                                <h3 data-fr="Mon plan d'entraînement" data-en="My training plan">Mon plan d'entraînement</h3>
-                                <span class="chess-plan-sub" data-fr="Depuis octobre 2026" data-en="Since October 2026">Depuis octobre 2026</span>
-                            </div>
+                        <div class="chess-plan-head">
+                            <h3 data-fr="Mon plan d'entraînement" data-en="My training plan">Mon plan d'entraînement</h3>
+                            <span class="chess-plan-sub" data-fr="Depuis octobre 2026" data-en="Since October 2026">Depuis octobre 2026</span>
                         </div>
 
-                        <p class="card-desc">
-                            <span class="lang-fr">Mes axes de travail ne sont pas choisis au feeling : ils viennent de l'analyse de mes 11 482 parties en ligne par mon propre outil, <a href="#proj-chess-insights" class="proof-link hover-trigger">Chess Insights</a></span>
-                            <span class="lang-en hidden">My training priorities are not picked at random: they come from the analysis of my 11,482 online games with my own tool, <a href="#proj-chess-insights" class="proof-link hover-trigger">Chess Insights</a></span>
+                        <p class="card-desc plan-intro">
+                            <span class="lang-fr">Mes axes de travail ne sont pas choisis au feeling : ils viennent de l'analyse de mes 11 482 parties en ligne par mon propre outil, <a href="#proj-chess-insights" class="proof-link">Chess Insights</a></span>
+                            <span class="lang-en hidden">My training priorities are not picked at random: they come from the analysis of my 11,482 online games with my own tool, <a href="#proj-chess-insights" class="proof-link">Chess Insights</a></span>
                         </p>
 
                         <div class="plan-grid">
                             <div class="plan-item">
-                                <i class="fa-solid fa-flag-checkered"></i>
+                                <svg class="icon" aria-hidden="true"><use href="icons.svg#flag"></use></svg>
                                 <div>
                                     <strong data-fr="Convertir les positions gagnantes" data-en="Converting winning positions">Convertir les positions gagnantes</strong>
                                     <p>
@@ -759,7 +767,7 @@
                             </div>
 
                             <div class="plan-item">
-                                <i class="fa-solid fa-brain"></i>
+                                <svg class="icon" aria-hidden="true"><use href="icons.svg#brain"></use></svg>
                                 <div>
                                     <strong data-fr="Calcul et vérification" data-en="Calculation and checking">Calcul et vérification</strong>
                                     <p>
@@ -770,7 +778,7 @@
                             </div>
 
                             <div class="plan-item">
-                                <i class="fa-solid fa-book-open"></i>
+                                <svg class="icon" aria-hidden="true"><use href="icons.svg#book-open"></use></svg>
                                 <div>
                                     <strong data-fr="Répertoire d'ouvertures" data-en="Opening repertoire">Répertoire d'ouvertures</strong>
                                     <p>
@@ -781,7 +789,7 @@
                             </div>
 
                             <div class="plan-item">
-                                <i class="fa-solid fa-stopwatch"></i>
+                                <svg class="icon" aria-hidden="true"><use href="icons.svg#timer"></use></svg>
                                 <div>
                                     <strong data-fr="Gestion de la pendule" data-en="Clock management">Gestion de la pendule</strong>
                                     <p>
@@ -793,115 +801,77 @@
                         </div>
 
                         <p class="plan-goals">
-                            <i class="fa-solid fa-bullseye"></i>
+                            <svg class="icon" aria-hidden="true"><use href="icons.svg#target"></use></svg>
                             <span class="lang-fr">Objectifs : 2 500 en ligne, puis le titre de Maître FIDE (2 300+).</span>
                             <span class="lang-en hidden">Goals: 2,500 online, then the FIDE Master title (2,300+).</span>
                         </p>
                     </div>
-                </div>
+                </article>
             </div>
         </div>
     </section>
 
-    <section id="competences" class="section bg-secondary">
+    <section id="competences" class="section band">
         <div class="container">
-            <div class="section-header">
-                <h2 class="gradient-title glitch-hover" data-text-fr="Compétences" data-text-en="Skills" data-fr="Compétences" data-en="Skills">Compétences</h2>
-                <div class="line"></div>
-
+            <div class="section-head">
+                <h2 data-fr="Compétences" data-en="Skills">Compétences</h2>
+                <h3 class="skills-subtitle" data-fr="Langages et outils" data-en="Languages and tools">Langages et outils</h3>
             </div>
 
-            <!-- Langages & outils -->
-            <h3 class="skills-subtitle" data-fr="Langages et outils" data-en="Languages and tools">Langages et outils</h3>
-
             <div class="skills-grid">
-                <div class="card skill-card reveal spotlight hover-trigger">
-                    <h3 data-fr="Langages Front-end" data-en="Front-end Languages">Langages Front-end</h3>
+                <div class="skill-block reveal">
+                    <h4 data-fr="Langages Front-end" data-en="Front-end Languages">Langages Front-end</h4>
 
-                    <div class="skill-list">
-                        <div class="skill-item">
-                            <div class="skill-header"><span>HTML/CSS</span><span class="skill-percent" data-fr="Projets" data-en="Projects">Projets</span></div>
-                        </div>
-
-                        <div class="skill-item">
-                            <div class="skill-header"><span>JavaScript</span><span class="skill-percent" data-fr="Projets" data-en="Projects">Projets</span></div>
-                        </div>
-
-                        <div class="skill-item">
-                            <div class="skill-header"><span>TypeScript</span><span class="skill-percent" data-fr="Projets web" data-en="Web projects">Projets web</span></div>
-                        </div>
-
-                        <div class="skill-item">
-                            <div class="skill-header"><span>Angular</span><span class="skill-percent" data-fr="Expérience projet" data-en="Project experience">Expérience projet</span></div>
-                        </div>
-
-                        <div class="skill-item">
-                            <div class="skill-header"><span>Vue.js</span><span class="skill-percent" data-fr="Expérience projet" data-en="Project experience">Expérience projet</span></div>
-                        </div>
-                    </div>
+                    <dl class="skill-list">
+                        <div class="skill-item"><dt>HTML/CSS</dt><dd class="skill-percent" data-fr="Projets" data-en="Projects">Projets</dd></div>
+                        <div class="skill-item"><dt>JavaScript</dt><dd class="skill-percent" data-fr="Projets" data-en="Projects">Projets</dd></div>
+                        <div class="skill-item"><dt>TypeScript</dt><dd class="skill-percent" data-fr="Projets web" data-en="Web projects">Projets web</dd></div>
+                        <div class="skill-item"><dt>Angular</dt><dd class="skill-percent" data-fr="Expérience projet" data-en="Project experience">Expérience projet</dd></div>
+                        <div class="skill-item"><dt>Vue.js</dt><dd class="skill-percent" data-fr="Expérience projet" data-en="Project experience">Expérience projet</dd></div>
+                    </dl>
                 </div>
 
-                <div class="card skill-card reveal delay-100 spotlight hover-trigger">
-                    <h3 data-fr="Back-end et logiciel" data-en="Back-end and software">Back-end et logiciel</h3>
+                <div class="skill-block reveal">
+                    <h4 data-fr="Back-end et logiciel" data-en="Back-end and software">Back-end et logiciel</h4>
 
-                    <div class="skill-list">
-                        <div class="skill-item">
-                            <div class="skill-header"><span>Python</span><span class="skill-percent" data-fr="Projets et stage" data-en="Projects and internship">Projets et stage</span></div>
-                        </div>
-
-                        <div class="skill-item">
-                            <div class="skill-header"><span>Django</span><span class="skill-percent" data-fr="Projet complet" data-en="Full project">Projet complet</span></div>
-                        </div>
-
-                        <div class="skill-item">
-                            <div class="skill-header"><span>PHP</span><span class="skill-percent" data-fr="Site e-commerce" data-en="E-commerce site">Site e-commerce</span></div>
-                        </div>
-
-                        <div class="skill-item">
-                            <div class="skill-header"><span>SQL / MySQL</span><span class="skill-percent" data-fr="Bases de données" data-en="Databases">Bases de données</span></div>
-                        </div>
-
-                        <div class="skill-item">
-                            <div class="skill-header"><span>GDScript (Godot)</span><span class="skill-percent" data-fr="Jeux vidéo" data-en="Video games">Jeux vidéo</span></div>
-                        </div>
-
-                        <div class="skill-item">
-                            <div class="skill-header"><span>Java</span><span class="skill-percent" data-fr="Projets académiques" data-en="Academic projects">Projets académiques</span></div>
-                        </div>
-
-                        <div class="skill-item">
-                            <div class="skill-header"><span>C</span><span class="skill-percent" data-fr="Bases de programmation" data-en="Programming basics">Bases de programmation</span></div>
-                        </div>
-                    </div>
+                    <dl class="skill-list">
+                        <div class="skill-item"><dt>Python</dt><dd class="skill-percent" data-fr="Projets et stage" data-en="Projects and internship">Projets et stage</dd></div>
+                        <div class="skill-item"><dt>Django</dt><dd class="skill-percent" data-fr="Projet complet" data-en="Full project">Projet complet</dd></div>
+                        <div class="skill-item"><dt>PHP</dt><dd class="skill-percent" data-fr="Site e-commerce" data-en="E-commerce site">Site e-commerce</dd></div>
+                        <div class="skill-item"><dt>SQL / MySQL</dt><dd class="skill-percent" data-fr="Bases de données" data-en="Databases">Bases de données</dd></div>
+                        <div class="skill-item"><dt>GDScript (Godot)</dt><dd class="skill-percent" data-fr="Jeux vidéo" data-en="Video games">Jeux vidéo</dd></div>
+                        <div class="skill-item"><dt>Java</dt><dd class="skill-percent" data-fr="Projets académiques" data-en="Academic projects">Projets académiques</dd></div>
+                        <div class="skill-item"><dt>C</dt><dd class="skill-percent" data-fr="Bases de programmation" data-en="Programming basics">Bases de programmation</dd></div>
+                    </dl>
                 </div>
 
-                <div class="card skill-card reveal delay-100 text-center spotlight hover-trigger">
-                    <h3 data-fr="Outils" data-en="Tools">Outils</h3>
-
-                    <div class="tools-icons">
-                        <div class="tool" title="Git"><i class="fa-brands fa-git-alt"></i></div>
-                        <div class="tool" title="GitHub"><i class="devicon-github-original colored"></i></div>
-                        <div class="tool" title="Docker"><i class="devicon-docker-plain colored"></i></div>
-                        <div class="tool" title="Blender"><i class="devicon-blender-original colored"></i></div>
-                        <div class="tool" title="Godot"><i class="devicon-godot-plain colored"></i></div>
-                        <div class="tool" title="MySQL / phpMyAdmin"><i class="devicon-mysql-plain colored"></i></div>
-                        <div class="tool" title="Linux"><i class="fa-brands fa-linux"></i></div>
-                        <div class="tool" title="Unity"><i class="fa-brands fa-unity"></i></div>
-                    </div>
-                </div>
-
-                <div class="card skill-card reveal delay-200 spotlight hover-trigger">
-                    <h3 data-fr="Savoir-être" data-en="Soft Skills">Savoir-être</h3>
+                <div class="skill-block reveal">
+                    <h4 data-fr="Savoir-être" data-en="Soft Skills">Savoir-être</h4>
 
                     <ul class="soft-skill-list">
-                        <li><i class="fa-solid fa-check"></i> <span data-fr="Communication" data-en="Communication">Communication</span></li>
-                        <li><i class="fa-solid fa-check"></i> <span data-fr="Travail en équipe" data-en="Teamwork">Travail en équipe</span></li>
-                        <li><i class="fa-solid fa-check"></i> <span data-fr="Anglais (C1)" data-en="English (C1)">Anglais (C1)</span></li>
-                        <li><i class="fa-solid fa-check"></i> <span data-fr="Adaptabilité" data-en="Adaptability">Adaptabilité</span></li>
-                        <li><i class="fa-solid fa-check"></i> <span data-fr="Gestion de projet" data-en="Project management">Gestion de projet</span></li>
-                        <li><i class="fa-solid fa-check"></i> <span data-fr="Gestion du temps" data-en="Time management">Gestion du temps</span></li>
-                        <li><i class="fa-solid fa-check"></i> <span data-fr="Résolution de problèmes" data-en="Problem solving">Résolution de problèmes</span></li>
-                        <li><i class="fa-solid fa-check"></i> <span data-fr="Apprentissage continu" data-en="Continuous learning">Apprentissage continu</span></li>
+                        <li><svg class="icon" aria-hidden="true"><use href="icons.svg#check"></use></svg> <span data-fr="Communication" data-en="Communication">Communication</span></li>
+                        <li><svg class="icon" aria-hidden="true"><use href="icons.svg#check"></use></svg> <span data-fr="Travail en équipe" data-en="Teamwork">Travail en équipe</span></li>
+                        <li><svg class="icon" aria-hidden="true"><use href="icons.svg#check"></use></svg> <span data-fr="Anglais (C1)" data-en="English (C1)">Anglais (C1)</span></li>
+                        <li><svg class="icon" aria-hidden="true"><use href="icons.svg#check"></use></svg> <span data-fr="Adaptabilité" data-en="Adaptability">Adaptabilité</span></li>
+                        <li><svg class="icon" aria-hidden="true"><use href="icons.svg#check"></use></svg> <span data-fr="Gestion de projet" data-en="Project management">Gestion de projet</span></li>
+                        <li><svg class="icon" aria-hidden="true"><use href="icons.svg#check"></use></svg> <span data-fr="Gestion du temps" data-en="Time management">Gestion du temps</span></li>
+                        <li><svg class="icon" aria-hidden="true"><use href="icons.svg#check"></use></svg> <span data-fr="Résolution de problèmes" data-en="Problem solving">Résolution de problèmes</span></li>
+                        <li><svg class="icon" aria-hidden="true"><use href="icons.svg#check"></use></svg> <span data-fr="Apprentissage continu" data-en="Continuous learning">Apprentissage continu</span></li>
+                    </ul>
+                </div>
+
+                <div class="skill-block tools-block reveal">
+                    <h4 data-fr="Outils" data-en="Tools">Outils</h4>
+
+                    <ul class="tools-icons">
+                        <li class="tool"><span class="brand-logo logo-git" aria-hidden="true"></span><span class="tool-name">Git</span></li>
+                        <li class="tool"><span class="brand-logo logo-github" aria-hidden="true"></span><span class="tool-name">GitHub</span></li>
+                        <li class="tool"><span class="brand-logo logo-docker" aria-hidden="true"></span><span class="tool-name">Docker</span></li>
+                        <li class="tool"><span class="brand-logo logo-blender" aria-hidden="true"></span><span class="tool-name">Blender</span></li>
+                        <li class="tool"><span class="brand-logo logo-godot" aria-hidden="true"></span><span class="tool-name">Godot</span></li>
+                        <li class="tool"><span class="brand-logo logo-mysql" aria-hidden="true"></span><span class="tool-name">MySQL / phpMyAdmin</span></li>
+                        <li class="tool"><span class="brand-logo logo-linux" aria-hidden="true"></span><span class="tool-name">Linux</span></li>
+                        <li class="tool"><span class="brand-logo logo-unity" aria-hidden="true"></span><span class="tool-name">Unity</span></li>
                     </ul>
                 </div>
             </div>
@@ -909,111 +879,115 @@
     </section>
 
     <section id="objectifs" class="section">
-        <div class="container">
-            <div class="section-header">
-                <h2 class="gradient-title glitch-hover" data-text-fr="Mes objectifs" data-text-en="My Goals" data-fr="Mes objectifs" data-en="My Goals">Mes objectifs</h2>
-                <div class="line"></div>
+        <div class="container goals-layout">
+            <div class="section-head">
+                <h2 data-fr="Mes objectifs" data-en="My Goals">Mes objectifs</h2>
             </div>
 
-            <div class="goals-grid">
-                <div class="card goal-card reveal spotlight hover-trigger">
-                    <i class="fa-solid fa-briefcase icon"></i>
+            <ol class="goals-list">
+                <li class="goal reveal">
+                    <svg class="icon" aria-hidden="true"><use href="icons.svg#briefcase"></use></svg>
                     <h3 data-fr="Alternance" data-en="Apprenticeship">Alternance</h3>
                     <p>
                         <span class="lang-fr">Acquérir une expérience professionnelle solide en développement.</span>
                         <span class="lang-en hidden">Gain solid professional experience in development.</span>
                     </p>
-                </div>
+                </li>
 
-                <div class="card goal-card reveal delay-100 spotlight hover-trigger">
-                    <i class="fa-solid fa-brain icon"></i>
+                <li class="goal reveal">
+                    <svg class="icon" aria-hidden="true"><use href="icons.svg#brain"></use></svg>
                     <h3 data-fr="Moteur IA" data-en="AI Engine">Moteur IA</h3>
                     <p>
                         <span class="lang-fr">Créer un moteur d'IA performant et adaptatif.</span>
                         <span class="lang-en hidden">Build a high-performance, adaptive AI engine.</span>
                     </p>
-                </div>
+                </li>
 
-                <div class="card goal-card reveal delay-200 spotlight hover-trigger">
-                    <i class="fa-solid fa-chess-king icon"></i>
+                <li class="goal reveal">
+                    <svg class="icon" aria-hidden="true"><use href="icons.svg#chess-king"></use></svg>
                     <h3 data-fr="Titre FIDE" data-en="FIDE Title">Titre FIDE</h3>
                     <p>
                         <span class="lang-fr">Atteindre l'excellence échiquéenne.</span>
                         <span class="lang-en hidden">Achieve chess excellence.</span>
                     </p>
-                </div>
-            </div>
+                </li>
+            </ol>
         </div>
     </section>
 
-    <section id="contact" class="section">
+    <section id="contact" class="section band">
         <div class="container contact-wrapper">
-            <div class="contact-info reveal">
+            <div class="contact-info">
                 <h2 data-fr="Me contacter" data-en="Contact Me">Me contacter</h2>
 
-                <p>
+                <p class="lead">
                     <span class="lang-fr">Une idée de projet ou une opportunité d'alternance ? Discutons-en.</span>
                     <span class="lang-en hidden">A project idea or an apprenticeship opportunity? Let's talk.</span>
                 </p>
 
-                <div class="contact-links">
-                    <a href="mailto:ledonneantoni@gmail.com" class="contact-item hover-trigger">
-                        <i class="fa-solid fa-envelope"></i> ledonneantoni@gmail.com
-                    </a>
-
-                    <a href="tel:+33786119376" class="contact-item hover-trigger">
-                        <i class="fa-solid fa-phone"></i> +33 7 86 11 93 76
-                    </a>
-                </div>
-
-                <div class="social-links big-icons">
-                    <a href="https://www.linkedin.com/in/antonin-le-donné-58a276344/" target="_blank" class="hover-trigger">
-                        <i class="fa-brands fa-linkedin"></i>
-                    </a>
-
-                    <a href="https://github.com/Antonin-Le-Donne" target="_blank" class="hover-trigger">
-                        <i class="fa-brands fa-github"></i>
-                    </a>
-                </div>
+                <ul class="contact-links">
+                    <li>
+                        <a href="mailto:ledonneantoni@gmail.com" class="contact-item">
+                            <svg class="icon" aria-hidden="true"><use href="icons.svg#mail"></use></svg> ledonneantoni@gmail.com
+                        </a>
+                    </li>
+                    <li>
+                        <a href="tel:+33786119376" class="contact-item">
+                            <svg class="icon" aria-hidden="true"><use href="icons.svg#phone"></use></svg> +33 7 86 11 93 76
+                        </a>
+                    </li>
+                    <li>
+                        <a href="https://www.linkedin.com/in/antonin-le-donné-58a276344/" target="_blank" rel="noopener noreferrer" class="contact-item">
+                            <span class="brand-logo logo-linkedin" aria-hidden="true"></span> LinkedIn
+                        </a>
+                    </li>
+                    <li>
+                        <a href="https://github.com/Antonin-Le-Donne" target="_blank" rel="noopener noreferrer" class="contact-item">
+                            <span class="brand-logo logo-github" aria-hidden="true"></span> GitHub
+                        </a>
+                    </li>
+                </ul>
             </div>
 
             <form id="contact-form"
                   action="https://formspree.io/f/myzwooyy"
                   method="POST"
-                  class="contact-form card reveal delay-200 spotlight hover-trigger">
+                  class="contact-form">
 
                 <div class="form-group">
                     <label for="name" data-fr="Nom" data-en="Name">Nom</label>
-                    <input type="text" id="name" name="name" required class="hover-trigger">
+                    <input type="text" id="name" name="name" autocomplete="name" required>
                 </div>
 
                 <div class="form-group">
                     <label for="email">Email</label>
-                    <input type="email" id="email" name="email" required class="hover-trigger">
+                    <input type="email" id="email" name="email" autocomplete="email" autocapitalize="none" spellcheck="false" required>
                 </div>
 
                 <div class="form-group">
                     <label for="message">Message</label>
-                    <textarea id="message" name="message" rows="5" required class="hover-trigger"></textarea>
+                    <textarea id="message" name="message" rows="5" required></textarea>
                 </div>
 
-                <button type="submit" class="btn btn-primary w-full magnetic-btn hover-trigger">
+                <button type="submit" class="btn btn-primary btn-submit">
                     <span data-fr="Envoyer" data-en="Send">Envoyer</span>
-                    <i class="fa-solid fa-paper-plane"></i>
+                    <svg class="icon" aria-hidden="true"><use href="icons.svg#send"></use></svg>
                 </button>
             </form>
         </div>
     </section>
 
-    <footer>
+    </main>
+
+    <footer class="site-footer">
         <div class="container footer-content">
             <p>
                 <span class="lang-fr">&copy; 2026 Antonin Le Donné. Tous droits réservés.</span>
                 <span class="lang-en hidden">&copy; 2026 Antonin Le Donné. All rights reserved.</span>
             </p>
 
-            <p class="easter-egg-hint" style="font-size: 0.8rem; opacity: 0.4; margin-top: 10px;">
-                <span id="copyright-trigger" class="hover-trigger" style="cursor: pointer; display: inline-block; padding: 5px;">&copy;</span>
+            <p class="easter-egg-hint">
+                <button id="copyright-trigger" type="button" aria-label="©">&copy;</button>
                 <span class="lang-fr">PS : il y a des easter eggs cachés dans le site !</span>
                 <span class="lang-en hidden">PS: there are hidden easter eggs on this site!</span>
             </p>

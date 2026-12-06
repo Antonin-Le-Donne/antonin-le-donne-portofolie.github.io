@@ -1,180 +1,181 @@
 document.addEventListener('DOMContentLoaded', () => {
 
-    // --- 1. VARIABLES GLOBALES & SÉLECTEURS ---
-    const themeToggle = document.getElementById('theme-toggle');
-    const langToggle = document.getElementById('lang-toggle');
-    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
-    const mobileMenu = document.getElementById('mobile-menu');
-    const navbar = document.getElementById('navbar');
-    const customCursor = document.getElementById('custom-cursor');
+    // --- 1. OUTILS ---
+    const root = document.documentElement;
+    const $ = (selector, scope = document) => scope.querySelector(selector);
+    const $$ = (selector, scope = document) => Array.from(scope.querySelectorAll(selector));
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
-    // Détection tactile
-    const isTouchDevice = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+    function storageGet(key) {
+        try { return localStorage.getItem(key); } catch (e) { return null; }
+    }
 
-    // États pour les animations
-    let currentAnimationId = null;
+    function storageSet(key, value) {
+        try { localStorage.setItem(key, value); } catch (e) { /* stockage indisponible */ }
+    }
+
+    function storageRemove(key) {
+        try { localStorage.removeItem(key); } catch (e) { /* stockage indisponible */ }
+    }
+
+    // Icône Lucide du sprite local (icons.svg)
+    function icon(name) {
+        const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+        svg.setAttribute('class', 'icon');
+        svg.setAttribute('aria-hidden', 'true');
+        const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+        use.setAttribute('href', `icons.svg#${name}`);
+        svg.appendChild(use);
+        return svg;
+    }
+
+    // Textes d'interface gérés par le script
+    const I18N = {
+        fr: {
+            title: 'Antonin Le Donné | Développeur logiciel & IA',
+            themeToLight: 'Passer au thème clair',
+            themeToDark: 'Passer au thème sombre',
+            langToggle: 'Switch the site to English',
+            menuOpen: 'Ouvrir le menu',
+            menuClose: 'Fermer le menu',
+            close: 'Fermer',
+            canvasPause: "Mettre l'animation en pause",
+            canvasPlay: "Relancer l'animation",
+            locked: 'Verrouillé',
+            achievementUnlocked: 'Succès débloqué',
+            records: 'Records :',
+            recordNames: { bullet: 'bullet', blitz: 'blitz', rapid: 'rapide' },
+            formSuccess: 'Message envoyé avec succès !',
+            formError: 'Une erreur est survenue. Réessayez plus tard.',
+            formNetwork: 'Impossible d’envoyer le message. Vérifiez votre connexion.'
+        },
+        en: {
+            title: 'Antonin Le Donné | Software & AI developer',
+            themeToLight: 'Switch to light theme',
+            themeToDark: 'Switch to dark theme',
+            langToggle: 'Passer le site en français',
+            menuOpen: 'Open the menu',
+            menuClose: 'Close the menu',
+            close: 'Close',
+            canvasPause: 'Pause the animation',
+            canvasPlay: 'Play the animation',
+            locked: 'Locked',
+            achievementUnlocked: 'Achievement unlocked',
+            records: 'Peaks:',
+            recordNames: { bullet: 'bullet', blitz: 'blitz', rapid: 'rapid' },
+            formSuccess: 'Message sent successfully!',
+            formError: 'An error occurred. Please try again later.',
+            formNetwork: 'Unable to send the message. Check your connection.'
+        }
+    };
+
+    const t = (key) => (I18N[currentLang] || I18N.fr)[key];
+
+    const themeToggle = $('#theme-toggle');
+    const langToggle = $('#lang-toggle');
+    const mobileMenuBtn = $('#mobile-menu-btn');
+    const mobileMenu = $('#mobile-menu');
+    const navbar = $('#navbar');
+    const canvasToggle = $('#canvas-toggle');
+
+    let currentLang = storageGet('lang') === 'en' ? 'en' : 'fr';
     let isMatrixActive = false;
     let typeWriterInterval = null;
 
-    // --- 2. LOGIQUE CURSEUR ---
-    if (!isTouchDevice && customCursor) {
-        window.addEventListener('mousemove', function(e) {
-            customCursor.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
-        });
-
-        window.addEventListener('mousedown', () => {
-            customCursor.classList.add('clicking');
-        });
-
-        window.addEventListener('mouseup', () => {
-            customCursor.classList.remove('clicking');
-        });
-
-        // Effet de survol sur les éléments interactifs
-        const interactables = document.querySelectorAll(
-            'a, button, .card, .hover-trigger, input, textarea'
-        );
-
-        interactables.forEach(el => {
-            el.addEventListener('mouseenter', () => {
-                customCursor.classList.add('hovering');
-            });
-
-            el.addEventListener('mouseleave', () => {
-                customCursor.classList.remove('hovering');
-            });
-        });
+    // --- 2. THÈME CLAIR / SOMBRE (sombre par défaut, mémorisé dans localStorage « theme ») ---
+    function currentTheme() {
+        return root.dataset.theme === 'light' ? 'light' : 'dark';
     }
 
-    // --- 3. GESTION DU THÈME ---
-    const savedTheme = localStorage.getItem('theme') || 'dark';
-
-    // Si le thème sauvegardé est "light", on retire la classe dark par défaut
-    if (savedTheme === 'light') {
-        document.body.classList.remove('dark-theme');
-
+    function applyTheme(theme) {
+        root.dataset.theme = theme;
+        const meta = $('meta[name="color-scheme"]');
+        if (meta) meta.content = theme;
         if (themeToggle) {
-            themeToggle.innerHTML = '<i class="fa-regular fa-moon"></i>';
+            themeToggle.setAttribute('aria-label', theme === 'dark' ? t('themeToLight') : t('themeToDark'));
         }
     }
 
+    applyTheme(storageGet('theme') === 'light' ? 'light' : 'dark');
+
     if (themeToggle) {
         themeToggle.addEventListener('click', () => {
-            document.body.classList.toggle('dark-theme');
-
-            const isDark = document.body.classList.contains('dark-theme');
-
-            localStorage.setItem('theme', isDark ? 'dark' : 'light');
-
-            themeToggle.innerHTML = isDark
-                ? '<i class="fa-regular fa-sun"></i>'
-                : '<i class="fa-regular fa-moon"></i>';
+            const next = currentTheme() === 'dark' ? 'light' : 'dark';
+            applyTheme(next);
+            storageSet('theme', next);
 
             // Relance le canvas avec les nouvelles couleurs
             refreshCanvas();
 
-            // Easter Egg "Indécis"
+            // Easter Egg « Indécis »
             trackThemeSwitch();
         });
     }
 
-    // --- 4. GESTION DE LA LANGUE & MACHINE À ÉCRIRE ---
-    let currentLang = localStorage.getItem('lang') || 'fr';
-
-    // Initialisation au chargement
-    updateLanguage(currentLang);
-
-    if (langToggle) {
-        langToggle.addEventListener('click', () => {
-            currentLang = currentLang === 'fr' ? 'en' : 'fr';
-
-            localStorage.setItem('lang', currentLang);
-
-            updateLanguage(currentLang);
-
-            // Met à jour les textes de la modale trophées immédiatement
-            updateAchievementsUI();
-
-            // Re-traduit les records d'échecs déjà chargés
-            if (typeof renderRecords === 'function') {
-                renderRecords('cc');
-                renderRecords('li');
-            }
-            setTimeout(updateAchievementsUI, 1000);
-        });
-    }
-
+    // --- 3. LANGUE & MACHINE À ÉCRIRE (mémorisée dans localStorage « lang ») ---
     function updateLanguage(lang) {
-        // Bouton de langue
-        const langText = langToggle
-            ? langToggle.querySelector('.lang-text')
-            : null;
+        root.lang = lang;
+        document.title = I18N[lang].title;
 
-        if (langText) {
-            langText.textContent = lang === 'fr' ? 'EN' : 'FR';
-        }
+        const langText = langToggle ? $('.lang-text', langToggle) : null;
+        if (langText) langText.textContent = lang === 'fr' ? 'EN' : 'FR';
+        if (langToggle) langToggle.setAttribute('aria-label', I18N[lang].langToggle);
 
         // Afficher / masquer les textes statiques
-        document.querySelectorAll('.lang-fr').forEach(el => {
+        $$('.lang-fr, .lang-en').forEach(el => {
             // On ne touche pas aux textes sources cachés
             if (el.parentElement.classList.contains('hidden-source-text')) return;
-
-            if (lang === 'fr') {
-                el.classList.remove('hidden');
-            } else {
-                el.classList.add('hidden');
-            }
-        });
-
-        document.querySelectorAll('.lang-en').forEach(el => {
-            if (el.parentElement.classList.contains('hidden-source-text')) return;
-
-            if (lang === 'en') {
-                el.classList.remove('hidden');
-            } else {
-                el.classList.add('hidden');
-            }
+            el.classList.toggle('hidden', !el.classList.contains(`lang-${lang}`));
         });
 
         // Mettre à jour les attributs data sans supprimer les icônes éventuelles
-        document.querySelectorAll(`[data-${lang}]`).forEach(el => {
+        $$(`[data-${lang}]`).forEach(el => {
             const translatedText = el.getAttribute(`data-${lang}`);
-
             const textNode = Array.from(el.childNodes).find(node =>
                 node.nodeType === Node.TEXT_NODE && node.textContent.trim()
             );
 
             if (textNode) {
-                textNode.textContent = ` ${translatedText}`;
+                textNode.textContent = textNode.textContent.replace(/\S[\s\S]*\S|\S/, translatedText);
             } else {
                 el.textContent = translatedText;
             }
         });
+
+        applyTheme(currentTheme());
+        updateMenuLabel();
+        updateCanvasToggleLabel();
+
+        const closeBtn = $('#close-achievements');
+        if (closeBtn) closeBtn.setAttribute('aria-label', I18N[lang].close);
 
         // Relancer l'animation de texte proprement
         startTypewriter(lang);
     }
 
     function startTypewriter(lang) {
-        const textElement = document.querySelector('.type-text');
-        const sourceContainer = document.querySelector('.hidden-source-text');
+        const textElement = $('.type-text');
+        const sourceContainer = $('.hidden-source-text');
 
         if (!textElement || !sourceContainer) return;
 
-        // Récupérer le texte source spécifique à la langue
-        const sourceText = sourceContainer.querySelector(`.lang-${lang}`);
-
+        const sourceText = $(`.lang-${lang}`, sourceContainer);
         if (!sourceText) return;
 
         const textToType = sourceText.textContent.trim();
 
-        // Nettoyage propre de l'intervalle précédent
         if (typeWriterInterval) {
             clearInterval(typeWriterInterval);
+            typeWriterInterval = null;
+        }
+
+        // Mouvement réduit : texte affiché d'un coup
+        if (reducedMotion.matches) {
+            textElement.textContent = textToType;
+            return;
         }
 
         textElement.textContent = '';
-
         let charIndex = 0;
 
         typeWriterInterval = setInterval(() => {
@@ -188,565 +189,377 @@ document.addEventListener('DOMContentLoaded', () => {
         }, 35);
     }
 
-    // --- 5. CANVAS MANAGER ---
-    function refreshCanvas() {
+    if (langToggle) {
+        langToggle.addEventListener('click', () => {
+            currentLang = currentLang === 'fr' ? 'en' : 'fr';
+            storageSet('lang', currentLang);
+            updateLanguage(currentLang);
+
+            // Met à jour les textes de la modale trophées immédiatement
+            updateAchievementsUI();
+
+            // Re-traduit les records d'échecs déjà chargés
+            renderRecords('cc');
+            renderRecords('li');
+        });
+    }
+
+    // --- 4. CANVAS DU HERO (réseau de neurones, ou pluie Matrix en easter egg) ---
+    const canvas = $('#neural-canvas');
+    const ctx = canvas ? canvas.getContext('2d') : null;
+    const hero = $('#accueil');
+    let rafId = null;
+    let canvasPaused = false;
+    let heroVisible = true;
+    let width = 0;
+    let height = 0;
+    let particles = [];
+    let drops = [];
+    let canvasColors = { dot: 'rgb(167 139 250 / 0.5)', line: 'rgb(103 232 249 / 0.14)' };
+
+    function readCanvasColors() {
+        const styles = getComputedStyle(root);
+        canvasColors = {
+            dot: styles.getPropertyValue('--canvas-dot').trim() || canvasColors.dot,
+            line: styles.getPropertyValue('--canvas-line').trim() || canvasColors.line
+        };
+    }
+
+    function resizeCanvas() {
+        if (!canvas) return;
+        const rect = canvas.getBoundingClientRect();
+        width = canvas.width = Math.max(1, Math.round(rect.width));
+        height = canvas.height = Math.max(1, Math.round(rect.height));
+    }
+
+    function initParticles() {
+        const count = width < 768 ? 30 : 80;
+        particles = Array.from({ length: count }, () => ({
+            x: Math.random() * width,
+            y: Math.random() * height,
+            vx: (Math.random() - 0.5) * 0.5,
+            vy: (Math.random() - 0.5) * 0.5,
+            size: Math.random() * 2 + 1
+        }));
+    }
+
+    function initDrops() {
+        drops = Array.from({ length: Math.ceil(width / 16) }, () => 1);
+    }
+
+    function frameNeural() {
+        ctx.clearRect(0, 0, width, height);
+        ctx.fillStyle = canvasColors.dot;
+        ctx.strokeStyle = canvasColors.line;
+        ctx.lineWidth = 1;
+
+        for (let i = 0; i < particles.length; i++) {
+            const p = particles[i];
+            p.x += p.vx;
+            p.y += p.vy;
+            if (p.x < 0 || p.x > width) p.vx *= -1;
+            if (p.y < 0 || p.y > height) p.vy *= -1;
+
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+            ctx.fill();
+
+            for (let j = i + 1; j < particles.length; j++) {
+                const p2 = particles[j];
+                const distance = Math.hypot(p.x - p2.x, p.y - p2.y);
+                if (distance < 150) {
+                    ctx.beginPath();
+                    ctx.moveTo(p.x, p.y);
+                    ctx.lineTo(p2.x, p2.y);
+                    ctx.stroke();
+                }
+            }
+        }
+    }
+
+    const MATRIX_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%^&*()_+{}|:<>?';
+
+    function frameMatrix() {
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+        ctx.fillRect(0, 0, width, height);
+        ctx.fillStyle = '#00FF41';
+        ctx.font = '16px monospace';
+
+        for (let i = 0; i < drops.length; i++) {
+            const text = MATRIX_CHARS.charAt(Math.floor(Math.random() * MATRIX_CHARS.length));
+            ctx.fillText(text, i * 16, drops[i] * 16);
+            if (drops[i] * 16 > height && Math.random() > 0.975) drops[i] = 0;
+            drops[i]++;
+        }
+    }
+
+    function drawFrame() {
+        if (isMatrixActive) frameMatrix(); else frameNeural();
+    }
+
+    function loop() {
+        drawFrame();
+        rafId = requestAnimationFrame(loop);
+    }
+
+    function shouldAnimate() {
+        return !canvasPaused && heroVisible && !reducedMotion.matches && !document.hidden;
+    }
+
+    function syncCanvas() {
+        if (!ctx) return;
+        if (shouldAnimate()) {
+            if (!rafId) rafId = requestAnimationFrame(loop);
+        } else if (rafId) {
+            cancelAnimationFrame(rafId);
+            rafId = null;
+        }
+    }
+
+    // Image fixe quand l'animation ne tourne pas (pause, mouvement réduit)
+    function drawStill() {
+        if (!ctx) return;
         if (isMatrixActive) {
-            startMatrixRain();
-        } else {
-            initNeuralCanvas();
-        }
-    }
-
-    // Animation Réseau de Neurones (Défaut)
-    function initNeuralCanvas() {
-        const canvas = document.getElementById('neural-canvas');
-
-        if (!canvas) return;
-
-        const ctx = canvas.getContext('2d');
-
-        if (currentAnimationId) {
-            cancelAnimationFrame(currentAnimationId);
-        }
-
-        let width;
-        let height;
-        let particles = [];
-
-        // Couleurs dynamiques selon le thème
-        const isDark = document.body.classList.contains('dark-theme');
-
-        const colorDot = isDark
-            ? 'rgba(139, 92, 246, 0.5)'
-            : 'rgba(109, 40, 217, 0.3)';
-
-        const colorLine = isDark
-            ? 'rgba(34, 211, 238, 0.15)'
-            : 'rgba(14, 165, 233, 0.15)';
-
-        function resize() {
-            width = canvas.width = window.innerWidth;
-            height = canvas.height = window.innerHeight;
-        }
-
-        class Particle {
-            constructor() {
-                this.x = Math.random() * width;
-                this.y = Math.random() * height;
-                this.vx = (Math.random() - 0.5) * 0.5;
-                this.vy = (Math.random() - 0.5) * 0.5;
-                this.size = Math.random() * 2 + 1;
-            }
-
-            update() {
-                this.x += this.vx;
-                this.y += this.vy;
-
-                if (this.x < 0 || this.x > width) {
-                    this.vx *= -1;
-                }
-
-                if (this.y < 0 || this.y > height) {
-                    this.vy *= -1;
-                }
-            }
-
-            draw() {
-                ctx.fillStyle = colorDot;
-                ctx.beginPath();
-                ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
-                ctx.fill();
-            }
-        }
-
-        function initParticles() {
-            particles = [];
-
-            const count = window.innerWidth < 768 ? 30 : 80;
-
-            for (let i = 0; i < count; i++) {
-                particles.push(new Particle());
-            }
-        }
-
-        function animate() {
-            ctx.clearRect(0, 0, width, height);
-
-            for (let i = 0; i < particles.length; i++) {
-                let p = particles[i];
-
-                p.update();
-                p.draw();
-
-                for (let j = i + 1; j < particles.length; j++) {
-                    let p2 = particles[j];
-
-                    let distance = Math.sqrt(
-                        (p.x - p2.x) ** 2 + (p.y - p2.y) ** 2
-                    );
-
-                    if (distance < 150) {
-                        ctx.strokeStyle = colorLine;
-                        ctx.lineWidth = 1;
-                        ctx.beginPath();
-                        ctx.moveTo(p.x, p.y);
-                        ctx.lineTo(p2.x, p2.y);
-                        ctx.stroke();
-                    }
-                }
-            }
-
-            currentAnimationId = requestAnimationFrame(animate);
-        }
-
-        window.addEventListener('resize', () => {
-            resize();
-            initParticles();
-        });
-
-        resize();
-        initParticles();
-        animate();
-    }
-
-    // Animation Matrix (Easter Egg)
-    function startMatrixRain() {
-        const canvas = document.getElementById('neural-canvas');
-
-        if (!canvas) return;
-
-        const ctx = canvas.getContext('2d');
-
-        if (currentAnimationId) {
-            cancelAnimationFrame(currentAnimationId);
-        }
-
-        let width = canvas.width = window.innerWidth;
-        let height = canvas.height = window.innerHeight;
-
-        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%^&*()_+{}|:<>?';
-        const fontSize = 16;
-        const columns = width / fontSize;
-        const drops = [];
-
-        for (let i = 0; i < columns; i++) {
-            drops[i] = 1;
-        }
-
-        function draw() {
-            ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+            ctx.fillStyle = '#000';
             ctx.fillRect(0, 0, width, height);
-
-            ctx.fillStyle = '#00FF41';
-            ctx.font = fontSize + 'px monospace';
-
-            for (let i = 0; i < drops.length; i++) {
-                const text = chars.charAt(
-                    Math.floor(Math.random() * chars.length)
-                );
-
-                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
-
-                if (drops[i] * fontSize > height && Math.random() > 0.975) {
-                    drops[i] = 0;
-                }
-
-                drops[i]++;
-            }
-
-            currentAnimationId = requestAnimationFrame(draw);
+            for (let i = 0; i < 60; i++) frameMatrix();
+        } else {
+            frameNeural();
         }
-
-        window.addEventListener('resize', () => {
-            width = canvas.width = window.innerWidth;
-            height = canvas.height = window.innerHeight;
-        });
-
-        draw();
     }
 
-    // Lancer le canvas au démarrage
-    initNeuralCanvas();
-
-
-    // --- 6. SYSTÈME DE SUCCÈS (ACHIEVEMENTS) ---
-    const achievementsData = {
-        'chess': {
-            id: 'chess',
-            icon: 'fa-chess-knight',
-            title_fr: 'Grand Maître',
-            desc_fr: 'Trouver le secret du Cavalier (5 clics)',
-            title_en: 'Grandmaster',
-            desc_en: 'Find the Knight\'s secret (5 clicks)'
-        },
-
-        'matrix': {
-            id: 'matrix',
-            icon: 'fa-terminal',
-            title_fr: 'L\'Élu',
-            desc_fr: 'Activer le mode Matrix (SUDO)',
-            title_en: 'The One',
-            desc_en: 'Activate Matrix mode (SUDO)'
-        },
-
-        'console': {
-            id: 'console',
-            icon: 'fa-magnifying-glass',
-            title_fr: 'Curieux',
-            desc_fr: 'Inspecter la console',
-            title_en: 'Curious',
-            desc_en: 'Inspect the console'
-        },
-
-        'bonfire': {
-            id: 'bonfire',
-            icon: 'fa-fire',
-            title_fr: 'Survivant',
-            desc_fr: 'Allumer le feu de camp',
-            title_en: 'Survivor',
-            desc_en: 'Light the bonfire'
-        },
-
-        'binary': {
-            id: 'binary',
-            icon: 'fa-microchip',
-            title_fr: 'Machine',
-            desc_fr: 'Parler binaire (BIN)',
-            title_en: 'Machine',
-            desc_en: 'Speak binary (BIN)'
-        },
-
-        'nightowl': {
-            id: 'nightowl',
-            icon: 'fa-moon',
-            title_fr: 'Oiseau de Nuit',
-            desc_fr: 'Visiter entre minuit et 6h',
-            title_en: 'Night Owl',
-            desc_en: 'Visit between midnight and 6am'
-        },
-
-        'speed': {
-            id: 'speed',
-            icon: 'fa-bolt',
-            title_fr: 'Speedrunner',
-            desc_fr: 'Scroller tout le site en < 2s',
-            title_en: 'Speedrunner',
-            desc_en: 'Scroll the whole site in < 2s'
-        },
-
-        'click': {
-            id: 'click',
-            icon: 'fa-computer-mouse',
-            title_fr: 'Acharné',
-            desc_fr: 'Cliquer 50 fois',
-            title_en: 'Relentless',
-            desc_en: 'Click 50 times'
-        },
-
-        'theme': {
-            id: 'theme',
-            icon: 'fa-palette',
-            title_fr: 'Indécis',
-            desc_fr: 'Changer de thème 10 fois',
-            title_en: 'Undecided',
-            desc_en: 'Switch theme 10 times'
-        },
-
-        'reset': {
-            id: 'reset',
-            icon: 'fa-rotate-right',
-            title_fr: 'Cycle Infini',
-            desc_fr: 'Vous avez tout recommencé... volontairement ?',
-            title_en: 'Infinite Loop',
-            desc_en: 'You decided to start over... intentionally?'
-        },
-
-        'hall': {
-            id: 'hall',
-            icon: 'fa-trophy',
-            title_fr: 'Hall des Succès',
-            desc_fr: 'Vous avez découvert le Hall des Trophées.',
-            title_en: 'Hall of Achievements',
-            desc_en: 'You found the Trophy Hall.'
-        },
-
-        'completionist': {
-            id: 'completionist',
-            icon: 'fa-crown',
-            title_fr: 'Collectionneur Ultime',
-            desc_fr: 'Obtenez tous les succès... du moins pour le moment.',
-            title_en: 'Ultimate Collector',
-            desc_en: 'Unlock all achievements... for now.'
+    function refreshCanvas() {
+        if (!ctx) return;
+        readCanvasColors();
+        resizeCanvas();
+        if (isMatrixActive) {
+            initDrops();
+            ctx.clearRect(0, 0, width, height);
+        } else {
+            initParticles();
         }
+        if (!shouldAnimate()) drawStill();
+        syncCanvas();
+    }
+
+    function updateCanvasToggleLabel() {
+        if (!canvasToggle) return;
+        canvasToggle.classList.toggle('is-paused', canvasPaused);
+        const label = $('.canvas-toggle-label', canvasToggle);
+        if (label) label.textContent = canvasPaused ? t('canvasPlay') : t('canvasPause');
+    }
+
+    if (canvasToggle) {
+        canvasToggle.addEventListener('click', () => {
+            canvasPaused = !canvasPaused;
+            updateCanvasToggleLabel();
+            syncCanvas();
+        });
+    }
+
+    if (hero && 'IntersectionObserver' in window) {
+        new IntersectionObserver(([entry]) => {
+            heroVisible = entry.isIntersecting;
+            syncCanvas();
+        }).observe(hero);
+    }
+
+    document.addEventListener('visibilitychange', syncCanvas);
+    reducedMotion.addEventListener('change', refreshCanvas);
+
+    let resizeTimer = null;
+    window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(refreshCanvas, 150);
+    });
+
+    // --- 5. SYSTÈME DE SUCCÈS (ACHIEVEMENTS) ---
+    const achievementsData = {
+        'chess': { icon: 'chess-knight', title_fr: 'Grand Maître', desc_fr: 'Trouver le secret du Cavalier (5 clics)', title_en: 'Grandmaster', desc_en: 'Find the Knight\'s secret (5 clicks)' },
+        'matrix': { icon: 'terminal', title_fr: 'L\'Élu', desc_fr: 'Activer le mode Matrix (SUDO)', title_en: 'The One', desc_en: 'Activate Matrix mode (SUDO)' },
+        'console': { icon: 'search', title_fr: 'Curieux', desc_fr: 'Inspecter la console', title_en: 'Curious', desc_en: 'Inspect the console' },
+        'bonfire': { icon: 'flame', title_fr: 'Survivant', desc_fr: 'Allumer le feu de camp', title_en: 'Survivor', desc_en: 'Light the bonfire' },
+        'binary': { icon: 'cpu', title_fr: 'Machine', desc_fr: 'Parler binaire (BIN)', title_en: 'Machine', desc_en: 'Speak binary (BIN)' },
+        'nightowl': { icon: 'moon', title_fr: 'Oiseau de Nuit', desc_fr: 'Visiter entre minuit et 6h', title_en: 'Night Owl', desc_en: 'Visit between midnight and 6am' },
+        'speed': { icon: 'zap', title_fr: 'Speedrunner', desc_fr: 'Scroller tout le site en < 2s', title_en: 'Speedrunner', desc_en: 'Scroll the whole site in < 2s' },
+        'click': { icon: 'mouse', title_fr: 'Acharné', desc_fr: 'Cliquer 50 fois', title_en: 'Relentless', desc_en: 'Click 50 times' },
+        'theme': { icon: 'palette', title_fr: 'Indécis', desc_fr: 'Changer de thème 10 fois', title_en: 'Undecided', desc_en: 'Switch theme 10 times' },
+        'reset': { icon: 'rotate-cw', title_fr: 'Cycle Infini', desc_fr: 'Vous avez tout recommencé... volontairement ?', title_en: 'Infinite Loop', desc_en: 'You decided to start over... intentionally?' },
+        'hall': { icon: 'trophy', title_fr: 'Hall des Succès', desc_fr: 'Vous avez découvert le Hall des Trophées.', title_en: 'Hall of Achievements', desc_en: 'You found the Trophy Hall.' },
+        'completionist': { icon: 'crown', title_fr: 'Collectionneur Ultime', desc_fr: 'Obtenez tous les succès... du moins pour le moment.', title_en: 'Ultimate Collector', desc_en: 'Unlock all achievements... for now.' }
     };
 
-    let userAchievements = JSON.parse(
-        localStorage.getItem('ald_achievements')
-    ) || {};
+    let userAchievements = {};
+    try {
+        userAchievements = JSON.parse(storageGet('ald_achievements')) || {};
+    } catch (e) {
+        userAchievements = {};
+    }
+
+    let completionistTriggered = false;
 
     function unlockAchievement(id) {
         // Évite le déblocage multiple du même succès
         if (userAchievements[id]) return;
 
-        // Enregistre le succès débloqué
         userAchievements[id] = true;
-
-        localStorage.setItem(
-            'ald_achievements',
-            JSON.stringify(userAchievements)
-        );
+        storageSet('ald_achievements', JSON.stringify(userAchievements));
 
         const data = achievementsData[id];
-        const lang = localStorage.getItem('lang') || 'fr';
-        const title = lang === 'fr' ? data.title_fr : data.title_en;
+        const title = currentLang === 'fr' ? data.title_fr : data.title_en;
 
-        // Icône Font Awesome du succès
-        const iconClass = `fa-solid ${data.icon}`;
+        const message = currentLang === 'fr'
+            ? `${t('achievementUnlocked')} : ${title}`
+            : `${t('achievementUnlocked')}: ${title}`;
 
-        // Emoji personnalisé selon le succès
-        const emojiMap = {
-            'chess': '♟️',
-            'matrix': '💻',
-            'console': '🕵️‍♂️',
-            'bonfire': '🔥',
-            'binary': '💾',
-            'nightowl': '🌙',
-            'speed': '⚡',
-            'click': '🖱️',
-            'theme': '🎨',
-            'reset': '🔁',
-            'hall': '🏆',
-            'completionist': '👑'
-        };
-
-        const emoji = emojiMap[id];
-
-        // Texte localisé complet
-        const message = lang === 'fr'
-            ? `Succès débloqué : ${title} ${emoji}`
-            : `Achievement unlocked: ${title} ${emoji}`;
-
-        // Affichage du toast
-        showToast(message, iconClass, true, id);
+        showToast(message, data.icon, id === 'completionist' ? 'completionist' : 'achievement');
         updateAchievementsUI();
 
         // Vérifie si tous les succès sont débloqués
         if (id !== 'completionist') {
-            const keys = Object.keys(achievementsData)
-                .filter(k => k !== 'completionist');
+            const allUnlocked = Object.keys(achievementsData)
+                .filter(k => k !== 'completionist')
+                .every(k => userAchievements[k]);
 
-            const allUnlocked = keys.every(k => userAchievements[k]);
-
-            // Garde-fou global pour éviter plusieurs déclenchements simultanés
-            if (
-                allUnlocked &&
-                !userAchievements['completionist'] &&
-                !window.completionistTriggered
-            ) {
-                window.completionistTriggered = true;
+            if (allUnlocked && !userAchievements.completionist && !completionistTriggered) {
+                completionistTriggered = true;
                 setTimeout(() => unlockAchievement('completionist'), 800);
             }
         }
 
         // Effets visuels du succès final
-        if (
-            id === 'completionist' &&
-            !document.querySelector('.completionist-flash')
-        ) {
+        if (id === 'completionist' && !$('.completionist-flash')) {
             const sparkle = document.createElement('div');
-            sparkle.classList.add('completionist-flash');
+            sparkle.className = 'completionist-flash';
             document.body.appendChild(sparkle);
-
             setTimeout(() => sparkle.remove(), 2000);
 
-            const confettiContainer = document.createElement('div');
-            confettiContainer.classList.add('confetti-container');
-            document.body.appendChild(confettiContainer);
+            if (!reducedMotion.matches) {
+                const confettiContainer = document.createElement('div');
+                confettiContainer.className = 'confetti-container';
+                document.body.appendChild(confettiContainer);
 
-            for (let i = 0; i < 40; i++) {
-                const confetti = document.createElement('div');
+                for (let i = 0; i < 40; i++) {
+                    const confetti = document.createElement('div');
+                    const size = `${Math.random() * 8 + 4}px`;
+                    confetti.className = 'confetti';
+                    confetti.style.left = `${Math.random() * 100}%`;
+                    confetti.style.width = size;
+                    confetti.style.height = size;
+                    confetti.style.animationDuration = `${Math.random() * 2 + 2}s`;
+                    confetti.style.animationDelay = `${Math.random() * 0.5}s`;
+                    confettiContainer.appendChild(confetti);
+                }
 
-                confetti.classList.add('confetti');
-                confetti.style.left = Math.random() * 100 + 'vw';
-                confetti.style.width = confetti.style.height =
-                    Math.random() * 8 + 4 + 'px';
-
-                confetti.style.animationDuration =
-                    (Math.random() * 2 + 2) + 's';
-
-                confetti.style.animationDelay =
-                    (Math.random() * 0.5) + 's';
-
-                confettiContainer.appendChild(confetti);
-
-                setTimeout(() => confetti.remove(), 3500);
+                setTimeout(() => confettiContainer.remove(), 4000);
             }
 
-            setTimeout(() => confettiContainer.remove(), 4000);
-
-            if (navigator.vibrate) {
-                navigator.vibrate([80, 50, 120]);
-            }
+            if (navigator.vibrate) navigator.vibrate([80, 50, 120]);
         }
     }
 
-    // Helper Notification
-    function showToast(
-        message,
-        iconClass = "fa-solid fa-info-circle",
-        isAchievement = false,
-        achId = null
-    ) {
-        const container = document.getElementById('toast-container');
-
+    // Notification (toast) : texte inséré comme texte, jamais comme HTML
+    function showToast(message, iconName = 'info', variant = '') {
+        const container = $('#toast-container');
         if (!container) return;
 
         const toast = document.createElement('div');
-        toast.className = 'toast';
-
-        // Uniformisation du style FA
-        if (!iconClass.startsWith("fa-")) {
-            iconClass = "fa-solid " + iconClass;
-        }
-
-        if (!iconClass.includes("fa-solid")) {
-            iconClass = "fa-solid " + iconClass;
-        }
-
-        // Couleurs spéciales pour succès
-        if (isAchievement && achId === 'completionist') {
-            toast.style.borderColor = '#ff8800';
-            toast.style.background =
-                'linear-gradient(45deg, #ff9900, #ffcc00)';
-        } else if (isAchievement) {
-            toast.style.borderColor = '#FFD700';
-        }
-
-        toast.innerHTML = `<i class="${iconClass}"></i> <span>${message}</span>`;
-
+        toast.className = variant ? `toast toast--${variant}` : 'toast';
+        const text = document.createElement('span');
+        text.textContent = message;
+        toast.append(icon(iconName), text);
         container.appendChild(toast);
 
         setTimeout(() => toast.remove(), 4000);
     }
 
-    // Gestion UI Trophées
-    const modal = document.getElementById('achievements-modal');
-    const list = document.getElementById('achievements-list');
-    const closeBtn = document.getElementById('close-achievements');
-    const progressText = document.getElementById('progress-text');
+    // Hall des Succès (<dialog> natif : Échap, focus et retour du focus gérés par le navigateur)
+    const modal = $('#achievements-modal');
+    const list = $('#achievements-list');
+    const closeBtn = $('#close-achievements');
+    const progressText = $('#progress-text');
 
     function updateAchievementsUI() {
         if (!list) return;
 
-        list.innerHTML = '';
-
+        list.replaceChildren();
         let unlockedCount = 0;
+        const keys = Object.keys(achievementsData);
 
-        const total = Object.keys(achievementsData).length;
-        const lang = localStorage.getItem('lang') || 'fr';
-
-        for (const key in achievementsData) {
+        keys.forEach(key => {
             const data = achievementsData[key];
-            const isUnlocked = userAchievements[key];
-
+            const isUnlocked = Boolean(userAchievements[key]);
             if (isUnlocked) unlockedCount++;
 
             const card = document.createElement('div');
+            card.className = `achievement-card${isUnlocked ? ' unlocked' : ''}`;
 
-            card.className = `achievement-card ${isUnlocked ? 'unlocked' : ''}`;
+            const iconBox = document.createElement('div');
+            iconBox.className = 'ach-icon';
+            iconBox.appendChild(icon(isUnlocked ? data.icon : 'lock'));
 
-            const title = lang === 'fr' ? data.title_fr : data.title_en;
-            const desc = lang === 'fr' ? data.desc_fr : data.desc_en;
+            const info = document.createElement('div');
+            info.className = 'ach-info';
+            const h3 = document.createElement('h3');
+            h3.textContent = isUnlocked ? (currentLang === 'fr' ? data.title_fr : data.title_en) : '???';
+            const p = document.createElement('p');
+            p.textContent = isUnlocked ? (currentLang === 'fr' ? data.desc_fr : data.desc_en) : t('locked');
+            info.append(h3, p);
 
-            const lockedText = lang === 'fr' ? 'Verrouillé' : 'Locked';
-
-            card.innerHTML = `
-                <div class="ach-icon">
-                    <i class="fa-solid ${isUnlocked ? data.icon : 'fa-lock'}"></i>
-                </div>
-                <div class="ach-info">
-                    <h3>${isUnlocked ? title : '???'}</h3>
-                    <p>${isUnlocked ? desc : lockedText}</p>
-                </div>
-            `;
-
+            card.append(iconBox, info);
             list.appendChild(card);
-        }
+        });
 
-        if (progressText) {
-            progressText.textContent = `${unlockedCount}/${total}`;
-        }
+        if (progressText) progressText.textContent = `${unlockedCount}/${keys.length}`;
     }
 
-    if (closeBtn) {
-        closeBtn.addEventListener('click', () => {
-            modal.classList.add('hidden');
+    function openAchievements() {
+        if (!modal || modal.open) return;
+        if (typeof modal.showModal === 'function') modal.showModal();
+        else modal.setAttribute('open', '');
+    }
+
+    if (closeBtn && modal) {
+        closeBtn.addEventListener('click', () => modal.close());
+    }
+
+    // Fermeture au clic sur le fond là où closedby="any" n'est pas pris en charge
+    if (modal && !('closedBy' in HTMLDialogElement.prototype)) {
+        modal.addEventListener('click', (event) => {
+            if (event.target !== modal) return;
+            const r = modal.getBoundingClientRect();
+            const inside = r.top <= event.clientY && event.clientY <= r.bottom && r.left <= event.clientX && event.clientX <= r.right;
+            if (!inside) modal.close();
         });
     }
 
-    updateAchievementsUI();
+    // --- 6. EASTER EGGS ---
 
-
-    // --- 7. LOGIQUE EASTER EGGS ---
-
-    // RESET code secret
-    let resetBuffer = "";
-
-    document.addEventListener('keydown', (e) => {
-        resetBuffer += e.key.toUpperCase();
-
-        if (resetBuffer.length > 10) {
-            resetBuffer = resetBuffer.slice(-10);
-        }
-
-        if (resetBuffer.includes("RESET")) {
-            localStorage.removeItem('ald_achievements');
-            localStorage.removeItem('theme_count');
-
-            userAchievements = {};
-
-            unlockAchievement('reset');
-            updateAchievementsUI();
-
-            resetBuffer = "";
-        }
-    });
-
-
-    // A. KNIGHT (5 Clics Logo)
-    const logoTrigger = document.getElementById('logo-trigger');
-
+    // A. KNIGHT (5 clics sur le logo)
+    const logoTrigger = $('#logo-trigger');
     let clickCount = 0;
     let clickTimer;
 
     function startChessRain() {
-        const container = document.getElementById('chess-rain-container');
+        const container = $('#chess-rain-container');
+        if (!container || reducedMotion.matches) return;
         const pieces = ['♔', '♕', '♖', '♗', '♘', '♙'];
 
         const interval = setInterval(() => {
             const piece = document.createElement('div');
-
-            piece.classList.add('chess-piece-rain');
-            piece.innerText = pieces[Math.floor(Math.random() * pieces.length)];
-            piece.style.left = Math.random() * 100 + 'vw';
-
-            piece.style.animationDuration =
-                (Math.random() * 3 + 2) + 's';
-
+            piece.className = 'chess-piece-rain';
+            piece.textContent = pieces[Math.floor(Math.random() * pieces.length)];
+            piece.style.left = `${Math.random() * 100}%`;
+            piece.style.animationDuration = `${Math.random() * 3 + 2}s`;
             container.appendChild(piece);
-
             setTimeout(() => piece.remove(), 5000);
         }, 100);
 
-        setTimeout(() => {
-            clearInterval(interval);
-        }, 5000);
+        setTimeout(() => clearInterval(interval), 5000);
     }
 
     if (logoTrigger) {
-        logoTrigger.addEventListener('click', (e) => {
-            e.preventDefault();
-
+        logoTrigger.addEventListener('click', () => {
             clickCount++;
             clearTimeout(clickTimer);
 
@@ -756,74 +569,69 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (document.body.classList.contains('gold-mode')) {
                     unlockAchievement('chess');
                     startChessRain();
-
-                    showToast(
-                        "Mode Légendaire Activé !",
-                        "fa-solid fa-chess-king"
-                    );
+                    showToast('Mode Légendaire Activé !', 'chess-king');
                 } else {
-                    showToast("Mode Normal");
+                    showToast('Mode Normal');
                 }
 
                 clickCount = 0;
             }
 
-            clickTimer = setTimeout(() => {
-                clickCount = 0;
-            }, 500);
+            clickTimer = setTimeout(() => { clickCount = 0; }, 500);
         });
     }
 
-    // B. KEYBOARD CODES (MATRIX, BINARY, TROPHY)
-    let keyBuffer = "";
+    // B. CODES CLAVIER (TROPHY, SUDO/HACK, BIN, RESET), ignorés pendant la saisie dans un champ
+    let keyBuffer = '';
     const binaryBackup = new Map();
 
     document.addEventListener('keydown', (e) => {
-        keyBuffer += e.key.toUpperCase();
+        if (e.target.closest && e.target.closest('input, textarea, [contenteditable="true"]')) return;
+        if (!e.key || e.key.length !== 1) return;
 
-        if (keyBuffer.length > 10) {
-            keyBuffer = keyBuffer.slice(-10);
+        keyBuffer = (keyBuffer + e.key.toUpperCase()).slice(-10);
+
+        if (keyBuffer.includes('RESET')) {
+            storageRemove('ald_achievements');
+            storageRemove('theme_count');
+            userAchievements = {};
+            completionistTriggered = false;
+            unlockAchievement('reset');
+            updateAchievementsUI();
+            keyBuffer = '';
+            return;
         }
 
-        if (keyBuffer.includes("TROPHY")) {
-            modal.classList.remove('hidden');
-
+        if (keyBuffer.includes('TROPHY')) {
+            openAchievements();
             unlockAchievement('hall');
             updateAchievementsUI();
-
-            keyBuffer = "";
+            keyBuffer = '';
+            return;
         }
 
         // MATRIX
-        if (keyBuffer.includes("SUDO") || keyBuffer.includes("HACK")) {
+        if (keyBuffer.includes('SUDO') || keyBuffer.includes('HACK')) {
             document.body.classList.toggle('matrix-mode');
-
             isMatrixActive = document.body.classList.contains('matrix-mode');
 
             if (isMatrixActive) {
                 unlockAchievement('matrix');
-                startMatrixRain();
-
-                showToast(
-                    "Access Granted: Welcome System Admin.",
-                    "fa-solid fa-terminal"
-                );
+                showToast('Access Granted: Welcome System Admin.', 'terminal');
             } else {
-                showToast("System Rebooting...");
-                initNeuralCanvas();
+                showToast('System Rebooting...');
             }
 
-            keyBuffer = "";
+            refreshCanvas();
+            keyBuffer = '';
+            return;
         }
 
         // BINARY
-        if (keyBuffer.includes("BIN")) {
-            document.querySelectorAll('h1, h2, h3, a').forEach(el => {
-                // On sauvegarde le HTML (et pas seulement le texte) pour ne pas
-                // perdre les icônes ni les <span class="lang-fr/en"> au retour
-                if (!binaryBackup.has(el)) {
-                    binaryBackup.set(el, el.innerHTML);
-                }
+        if (keyBuffer.includes('BIN')) {
+            $$('h1, h2, h3, a').forEach(el => {
+                // On sauvegarde le HTML pour ne pas perdre les icônes ni les <span class="lang-fr/en"> au retour
+                if (!binaryBackup.has(el)) binaryBackup.set(el, el.innerHTML);
 
                 el.textContent = el.innerText
                     .split('')
@@ -840,27 +648,14 @@ document.addEventListener('DOMContentLoaded', () => {
             });
 
             unlockAchievement('binary');
-
-            showToast(
-                "Mode Binaire Activé",
-                "fa-solid fa-microchip"
-            );
-
-            keyBuffer = "";
+            showToast('Mode Binaire Activé', 'cpu');
+            keyBuffer = '';
         }
     });
 
-
-    // D. CONSOLE
-    console.log(
-        "%c Salut le Curieux ! 👋",
-        "font-size: 20px; font-weight: bold; color: #6D28D9;"
-    );
-
-    console.log(
-        "%c Vous aimez regarder sous le capot ?\nContactez-moi : ledonneantoni@gmail.com",
-        "font-size: 14px; color: #0EA5E9;"
-    );
+    // C. CONSOLE
+    console.log('%c Salut le Curieux ! 👋', 'font-size: 20px; font-weight: bold; color: #6D28D9;');
+    console.log('%c Vous aimez regarder sous le capot ?\nContactez-moi : ledonneantoni@gmail.com', 'font-size: 14px; color: #0EA5E9;');
 
     // Détection de l'ouverture de la console
     (function detectConsoleOpen() {
@@ -868,217 +663,195 @@ document.addEventListener('DOMContentLoaded', () => {
 
         setInterval(() => {
             const threshold = 160;
-
             const isOpen =
                 window.outerWidth - window.innerWidth > threshold ||
                 window.outerHeight - window.innerHeight > threshold;
 
             if (isOpen && !consoleOpened) {
                 consoleOpened = true;
-
-                if (!userAchievements['console']) {
-                    unlockAchievement('console');
-                }
+                unlockAchievement('console');
             }
         }, 1000);
-
-        console.log(
-            "%c👋 Salut le Curieux !",
-            "color:#6D28D9;font-size:18px;font-weight:bold;"
-        );
-
-        console.log(
-            "%cVous aimez regarder sous le capot ?\nContactez-moi : ledonneantoni@gmail.com",
-            "color:#0EA5E9;font-size:14px;"
-        );
     })();
 
-
-    // E. BONFIRE
-    const copyrightTrigger = document.getElementById('copyright-trigger');
-    const bonfireOverlay = document.getElementById('bonfire-overlay');
+    // D. BONFIRE (clic sur ©)
+    const copyrightTrigger = $('#copyright-trigger');
+    const bonfireOverlay = $('#bonfire-overlay');
 
     if (copyrightTrigger && bonfireOverlay) {
         copyrightTrigger.addEventListener('click', () => {
             unlockAchievement('bonfire');
-
             bonfireOverlay.classList.add('active');
 
-            for (let i = 0; i < 50; i++) {
-                setTimeout(() => {
-                    const ember = document.createElement('div');
-
-                    ember.classList.add('ember');
-
-                    ember.style.left =
-                        (50 + (Math.random() * 20 - 10)) + '%';
-
-                    ember.style.animationDuration =
-                        (Math.random() * 2 + 1) + 's';
-
-                    bonfireOverlay.appendChild(ember);
-
-                    setTimeout(() => ember.remove(), 3000);
-                }, i * 100);
+            if (!reducedMotion.matches) {
+                for (let i = 0; i < 50; i++) {
+                    setTimeout(() => {
+                        const ember = document.createElement('div');
+                        ember.className = 'ember';
+                        ember.style.left = `${50 + (Math.random() * 20 - 10)}%`;
+                        ember.style.animationDuration = `${Math.random() * 2 + 1}s`;
+                        bonfireOverlay.appendChild(ember);
+                        setTimeout(() => ember.remove(), 3000);
+                    }, i * 100);
+                }
             }
 
-            setTimeout(() => {
-                bonfireOverlay.classList.remove('active');
-            }, 4000);
+            setTimeout(() => bonfireOverlay.classList.remove('active'), 4000);
         });
     }
 
-    // F. SUCCÈS "ACHIEVEMENTS" EXTRAS
+    // E. AUTRES SUCCÈS
     function trackThemeSwitch() {
-        let themeCount = parseInt(
-            localStorage.getItem('theme_count') || 0
-        ) + 1;
-
-        localStorage.setItem('theme_count', themeCount);
-
-        if (themeCount >= 10) {
-            unlockAchievement('theme');
-        }
+        const themeCount = (parseInt(storageGet('theme_count'), 10) || 0) + 1;
+        storageSet('theme_count', themeCount);
+        if (themeCount >= 10) unlockAchievement('theme');
     }
 
     const hour = new Date().getHours();
-
-    if (hour >= 0 && hour < 6) {
-        unlockAchievement('nightowl');
-    }
+    if (hour >= 0 && hour < 6) unlockAchievement('nightowl');
 
     let totalClicks = 0;
-
     window.addEventListener('click', () => {
         totalClicks++;
-
-        if (totalClicks >= 50) {
-            unlockAchievement('click');
-        }
+        if (totalClicks >= 50) unlockAchievement('click');
     });
 
+    // --- 7. DÉFILEMENT : progression, barre de navigation, lien actif, Speedrunner ---
+    const progressBar = $('#scroll-progress');
+    const sections = $$('main section[id]');
+    const navLinks = $$('.nav-link');
     let scrollStart = 0;
     let speedUnlocked = false;
+    let scrollTicking = false;
 
-    window.addEventListener('scroll', () => {
-        const scrollTop =
-            document.documentElement.scrollTop || document.body.scrollTop;
+    function onScroll() {
+        const scrollTop = window.scrollY;
+        const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+        const scrolled = scrollHeight > 0 ? scrollTop / scrollHeight : 0;
 
-        const scrollHeight =
-            document.documentElement.scrollHeight -
-            document.documentElement.clientHeight;
+        if (progressBar) progressBar.style.setProperty('--progress', scrolled.toFixed(4));
+        if (navbar) navbar.classList.toggle('scrolled', scrollTop > 50);
 
-        const scrolled = (scrollTop / scrollHeight) * 100;
-
-        const bar = document.getElementById('scroll-progress');
-
-        if (bar) {
-            bar.style.width = scrolled + "%";
-        }
-
-        // Effet flou navbar
-        if (window.scrollY > 50) {
-            navbar.classList.add('scrolled');
-        } else {
-            navbar.classList.remove('scrolled');
-        }
-
-        // ScrollSpy (active link)
-        const sections = document.querySelectorAll('section[id]');
-        const navLinks = document.querySelectorAll('.nav-link');
-
+        // ScrollSpy (lien actif)
+        const scrollPos = scrollTop + window.innerHeight / 3;
         let current = '';
-
-        const scrollPos = window.scrollY + window.innerHeight / 3;
-
         sections.forEach(section => {
-            const top = section.offsetTop;
-            const height = section.offsetHeight;
-
-            if (scrollPos >= top && scrollPos < top + height) {
-                current = section.getAttribute('id');
+            if (scrollPos >= section.offsetTop && scrollPos < section.offsetTop + section.offsetHeight) {
+                current = section.id;
             }
         });
 
         navLinks.forEach(link => {
-            link.classList.remove('active');
-
-            const href = link.getAttribute('href');
-
-            if (href && current && href.includes(current)) {
-                link.classList.add('active');
-            }
+            const isActive = Boolean(current) && link.getAttribute('href') === `#${current}`;
+            link.classList.toggle('active', isActive);
+            if (isActive) link.setAttribute('aria-current', 'true');
+            else link.removeAttribute('aria-current');
         });
 
-        // Succès "Speedrunner"
+        // Succès « Speedrunner »
         if (scrollTop <= 10) {
             scrollStart = performance.now();
             speedUnlocked = false;
-        } else if (scrolled >= 99) {
+        } else if (scrolled >= 0.99) {
             const elapsed = (performance.now() - scrollStart) / 1000;
-
             if (elapsed < 2 && !speedUnlocked) {
                 speedUnlocked = true;
                 unlockAchievement('speed');
             }
         }
-    });
 
+        scrollTicking = false;
+    }
 
-    // --- 8. UI STANDARD ---
+    window.addEventListener('scroll', () => {
+        if (!scrollTicking) {
+            scrollTicking = true;
+            requestAnimationFrame(onScroll);
+        }
+    }, { passive: true });
 
-    // Mobile Menu
-    if (mobileMenuBtn) {
-        mobileMenuBtn.addEventListener('click', () => {
-            mobileMenu.classList.toggle('hidden');
-        });
+    // --- 8. INTERFACE ---
 
-        document.querySelectorAll('.mobile-link').forEach(link => {
-            link.addEventListener('click', () => {
-                mobileMenu.classList.add('hidden');
-            });
+    // Menu mobile
+    function updateMenuLabel() {
+        if (!mobileMenuBtn || !mobileMenu) return;
+        const isOpen = !mobileMenu.classList.contains('hidden');
+        mobileMenuBtn.setAttribute('aria-expanded', String(isOpen));
+        mobileMenuBtn.setAttribute('aria-label', isOpen ? t('menuClose') : t('menuOpen'));
+    }
+
+    function setMenu(open) {
+        if (!mobileMenu) return;
+        mobileMenu.classList.toggle('hidden', !open);
+        updateMenuLabel();
+    }
+
+    if (mobileMenuBtn && mobileMenu) {
+        mobileMenuBtn.addEventListener('click', () => setMenu(mobileMenu.classList.contains('hidden')));
+        $$('.mobile-link').forEach(link => link.addEventListener('click', () => setMenu(false)));
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !mobileMenu.classList.contains('hidden')) {
+                setMenu(false);
+                mobileMenuBtn.focus();
+            }
         });
     }
 
-    // Reveal
-    const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-            if (entry.isIntersecting) {
-                entry.target.classList.add('active');
-            }
-        });
-    }, {
-        threshold: 0.15
-    });
+    // Apparition au défilement (contenu visible sans JS)
+    const revealEls = $$('.reveal');
+    if ('IntersectionObserver' in window) {
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.15 });
 
-    document.querySelectorAll('.reveal').forEach(el => {
-        observer.observe(el);
-    });
+        revealEls.forEach(el => observer.observe(el));
+    } else {
+        revealEls.forEach(el => el.classList.add('active'));
+    }
 
-    // Project Switcher
-    const btnProg = document.getElementById('btn-prog');
-    const btnLife = document.getElementById('btn-life');
+    // Onglets de projets (Développement / Projets de vie)
+    const btnProg = $('#btn-prog');
+    const btnLife = $('#btn-life');
+    const groupProg = $('#prog-projects');
+    const groupLife = $('#life-projects');
 
-    const groupProg = document.getElementById('prog-projects');
-    const groupLife = document.getElementById('life-projects');
+    function activateTab(which, focus = false) {
+        if (!btnProg || !btnLife || !groupProg || !groupLife) return;
+        const life = which === 'life';
+
+        btnProg.classList.toggle('active', !life);
+        btnLife.classList.toggle('active', life);
+        btnProg.setAttribute('aria-selected', String(!life));
+        btnLife.setAttribute('aria-selected', String(life));
+        btnProg.tabIndex = life ? -1 : 0;
+        btnLife.tabIndex = life ? 0 : -1;
+        groupProg.classList.toggle('hidden', life);
+        groupLife.classList.toggle('hidden', !life);
+
+        if (focus) (life ? btnLife : btnProg).focus();
+        if (life) updateChessRatings();
+    }
 
     if (btnProg && btnLife) {
-        btnProg.addEventListener('click', () => {
-            btnProg.classList.add('active');
-            btnLife.classList.remove('active');
+        activateTab('prog');
+        btnProg.addEventListener('click', () => activateTab('prog'));
+        btnLife.addEventListener('click', () => activateTab('life'));
 
-            groupProg.classList.remove('hidden');
-            groupLife.classList.add('hidden');
-        });
-
-        btnLife.addEventListener('click', () => {
-            btnLife.classList.add('active');
-            btnProg.classList.remove('active');
-
-            groupLife.classList.remove('hidden');
-            groupProg.classList.add('hidden');
-
-            updateChessRatings();
+        [btnProg, btnLife].forEach(tab => {
+            tab.addEventListener('keydown', (e) => {
+                if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) {
+                    e.preventDefault();
+                    let target = tab === btnProg ? 'life' : 'prog';
+                    if (e.key === 'Home') target = 'prog';
+                    if (e.key === 'End') target = 'life';
+                    activateTab(target, true);
+                }
+            });
         });
     }
 
@@ -1096,42 +869,32 @@ document.addEventListener('DOMContentLoaded', () => {
 
         if (!target) return false;
 
-        if (groupLife && groupLife.contains(target) && groupLife.classList.contains('hidden') && btnLife) {
-            btnLife.click();
-        }
+        if (groupLife && groupLife.contains(target) && groupLife.classList.contains('hidden')) activateTab('life');
+        if (groupProg && groupProg.contains(target) && groupProg.classList.contains('hidden')) activateTab('prog');
 
-        if (groupProg && groupProg.contains(target) && groupProg.classList.contains('hidden') && btnProg) {
-            btnProg.click();
-        }
-
-        // Force l'apparition si l'animation "reveal" n'a pas encore eu lieu
+        // Force l'apparition si l'animation « reveal » n'a pas encore eu lieu
         target.classList.add('active');
 
         requestAnimationFrame(() => {
             target.scrollIntoView({
-                behavior: smooth ? 'smooth' : 'auto',
+                behavior: smooth && !reducedMotion.matches ? 'smooth' : 'auto',
                 block: 'start'
             });
 
             target.classList.remove('target-flash');
             void target.offsetWidth;
             target.classList.add('target-flash');
-
             setTimeout(() => target.classList.remove('target-flash'), 1900);
         });
 
-        if (history.replaceState) {
-            history.replaceState(null, '', hash);
-        }
+        if (history.replaceState) history.replaceState(null, '', hash);
 
         return true;
     }
 
     document.addEventListener('click', (e) => {
         const link = e.target.closest('a[href^="#proj-"]');
-
         if (!link) return;
-
         e.preventDefault();
         goToAnchor(link.getAttribute('href'));
     });
@@ -1140,21 +903,18 @@ document.addEventListener('DOMContentLoaded', () => {
         setTimeout(() => goToAnchor(window.location.hash, false), 300);
     }
 
-    // Details Toggle (Global)
-    // Utilisé par les boutons Détails des projets dans le HTML.
-    window.toggleDetails = function(id, btnElement) {
+    // Boutons « Détails » (appelés depuis le HTML)
+    window.toggleDetails = function (id, btnElement) {
         const el = document.getElementById(id);
-
-        if (el) {
-            el.classList.toggle('hidden');
-        }
-
+        if (el) el.classList.toggle('hidden');
         if (btnElement) {
-            btnElement.classList.toggle('active');
+            const expanded = el ? !el.classList.contains('hidden') : false;
+            btnElement.classList.toggle('active', expanded);
+            btnElement.setAttribute('aria-expanded', String(expanded));
         }
     };
 
-    // --- ÉCHECS EN LIGNE : classements chess.com + Lichess en direct ---
+    // --- 9. ÉCHECS EN LIGNE : classements chess.com + Lichess en direct ---
     // Change les pseudos ici si besoin.
     const CHESS_ACCOUNTS = {
         chesscom: 'AntoLDonne',
@@ -1163,21 +923,23 @@ document.addEventListener('DOMContentLoaded', () => {
     const CHESS_GOAL = 2500;          // objectif affiché par les barres
     let chessRatingsLoaded = false;
 
+    // Les données des API sont toujours converties en nombres et insérées comme texte
+    const toRating = (value) => {
+        const n = Number(value);
+        return Number.isFinite(n) && n > 0 ? Math.round(n) : 0;
+    };
+
     function setRatingBar(prefix, type, rating) {
         const bar = document.getElementById(`${prefix}-${type}-bar`);
         const text = document.getElementById(`${prefix}-${type}-rating`);
-
         if (!bar || !text) return;
 
-        const percent = Math.min(Math.round(((rating || 0) / CHESS_GOAL) * 100), 100);
+        const value = toRating(rating);
+        const ratio = Math.min(value / CHESS_GOAL, 1);
 
-        text.textContent = rating || '--';
-        bar.style.width = '0%';
-
-        setTimeout(() => {
-            bar.style.transition = 'width 1s ease-out';
-            bar.style.width = `${percent}%`;
-        }, 50);
+        text.textContent = value ? String(value) : '--';
+        bar.style.setProperty('--p', '0');
+        setTimeout(() => bar.style.setProperty('--p', ratio.toFixed(3)), 50);
     }
 
     const chessRecords = { cc: [], li: [] };
@@ -1185,37 +947,35 @@ document.addEventListener('DOMContentLoaded', () => {
     function renderRecords(prefix) {
         const el = document.getElementById(`${prefix}-records`);
         const records = chessRecords[prefix];
-
         if (!el || !records.length) return;
 
-        const names = currentLang === 'fr'
-            ? { bullet: 'bullet', blitz: 'blitz', rapid: 'rapide' }
-            : { bullet: 'bullet', blitz: 'blitz', rapid: 'rapid' };
-        const label = currentLang === 'fr' ? 'Records :' : 'Peaks:';
+        const names = t('recordNames');
+        const parts = [icon('trophy'), document.createTextNode(t('records'))];
 
-        el.innerHTML = `<i class="fa-solid fa-trophy"></i> ${label} ` +
-            records.map(r => `${names[r.type]} <strong>${r.best}</strong>`).join(' · ');
+        records.forEach(r => {
+            const item = document.createElement('span');
+            const strong = document.createElement('strong');
+            strong.textContent = String(r.best);
+            item.append(document.createTextNode(`${names[r.type]} `), strong);
+            parts.push(item);
+        });
+
+        el.replaceChildren(...parts);
     }
 
     async function updateChessComRatings() {
         try {
-            const user = CHESS_ACCOUNTS.chesscom.toLowerCase();
+            const user = encodeURIComponent(CHESS_ACCOUNTS.chesscom.toLowerCase());
             const response = await fetch(`https://api.chess.com/pub/player/${user}/stats`);
-
             if (!response.ok) return;
 
             const data = await response.json();
             const records = [];
 
             [['bullet', 'chess_bullet'], ['blitz', 'chess_blitz'], ['rapid', 'chess_rapid']].forEach(([type, key]) => {
-                const rating = data[key]?.last?.rating ?? 0;
-                const best = data[key]?.best?.rating ?? 0;
-
-                setRatingBar('cc', type, rating);
-
-                if (best) {
-                    records.push({ type, best });
-                }
+                setRatingBar('cc', type, data[key]?.last?.rating);
+                const best = toRating(data[key]?.best?.rating);
+                if (best) records.push({ type, best });
             });
 
             chessRecords.cc = records;
@@ -1226,35 +986,33 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     async function updateLichessRatings() {
+        const user = encodeURIComponent(CHESS_ACCOUNTS.lichess);
+
         try {
-            const user = CHESS_ACCOUNTS.lichess;
             const response = await fetch(`https://lichess.org/api/user/${user}`);
-
-            if (!response.ok) return;
-
-            const data = await response.json();
-
-            ['bullet', 'blitz', 'rapid'].forEach(type => {
-                setRatingBar('li', type, data.perfs?.[type]?.rating ?? 0);
-            });
+            if (response.ok) {
+                const data = await response.json();
+                ['bullet', 'blitz', 'rapid'].forEach(type => {
+                    setRatingBar('li', type, data.perfs?.[type]?.rating);
+                });
+            }
         } catch (e) {
             console.error('Lichess API Error', e);
         }
 
         // Courbe d'évolution (blitz + bullet), un point par mois
         try {
-            const response = await fetch(`https://lichess.org/api/user/${CHESS_ACCOUNTS.lichess}/rating-history`);
-
+            const response = await fetch(`https://lichess.org/api/user/${user}/rating-history`);
             if (!response.ok) return;
 
             const history = await response.json();
+            if (!Array.isArray(history)) return;
 
             chessRecords.li = [['bullet', 'Bullet'], ['blitz', 'Blitz'], ['rapid', 'Rapid']]
                 .map(([type, name]) => {
                     const perf = history.find(h => h.name === name);
-                    const best = perf && perf.points && perf.points.length
-                        ? Math.max(...perf.points.map(pt => pt[3]))
-                        : 0;
+                    const points = perf && Array.isArray(perf.points) ? perf.points : [];
+                    const best = points.length ? Math.max(...points.map(pt => toRating(pt[3]))) : 0;
                     return { type, best };
                 })
                 .filter(r => r.best);
@@ -1268,19 +1026,21 @@ document.addEventListener('DOMContentLoaded', () => {
 
     function drawLichessHistory(history) {
         const svg = document.getElementById('lichess-spark');
-
-        if (!svg || !Array.isArray(history)) return;
+        if (!svg) return;
 
         // points Lichess : [année, mois (0-11), jour, classement]
         const monthly = name => {
             const perf = history.find(h => h.name === name);
-
-            if (!perf || !perf.points || !perf.points.length) return [];
+            if (!perf || !Array.isArray(perf.points) || !perf.points.length) return [];
 
             const byMonth = new Map();
-
-            perf.points.forEach(([y, m, d, r]) => {
-                byMonth.set(y * 12 + m, r);   // garde la dernière valeur du mois
+            perf.points.forEach(([y, m, , r]) => {
+                const year = Number(y);
+                const month = Number(m);
+                const rating = toRating(r);
+                if (Number.isFinite(year) && Number.isFinite(month) && rating) {
+                    byMonth.set(year * 12 + month, rating);   // garde la dernière valeur du mois
+                }
             });
 
             return [...byMonth.entries()].sort((a, b) => a[0] - b[0]);
@@ -1299,130 +1059,98 @@ document.addEventListener('DOMContentLoaded', () => {
         const minR = Math.min(...all.map(p => p[1])) - 50;
         const maxR = Math.max(...all.map(p => p[1])) + 50;
 
-        const x = t => maxT === minT ? 150 : ((t - minT) / (maxT - minT)) * 296 + 2;
+        const x = tm => maxT === minT ? 150 : ((tm - minT) / (maxT - minT)) * 296 + 2;
         const y = r => 78 - ((r - minR) / (maxR - minR)) * 74;
 
-        svg.innerHTML = series.map(s =>
-            `<polyline class="${s.cls}" vector-effect="non-scaling-stroke" points="${s.pts.map(p => `${x(p[0]).toFixed(1)},${y(p[1]).toFixed(1)}`).join(' ')}" />`
-        ).join('');
+        const lines = series.map(s => {
+            const polyline = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+            polyline.setAttribute('class', s.cls);
+            polyline.setAttribute('vector-effect', 'non-scaling-stroke');
+            polyline.setAttribute('points', s.pts.map(p => `${x(p[0]).toFixed(1)},${y(p[1]).toFixed(1)}`).join(' '));
+            return polyline;
+        });
+
+        svg.replaceChildren(...lines);
 
         const period = document.getElementById('lichess-period');
-
         if (period) {
-            const fmt = t => `${String((t % 12) + 1).padStart(2, '0')}/${Math.floor(t / 12)}`;
+            const fmt = tm => `${String((tm % 12) + 1).padStart(2, '0')}/${Math.floor(tm / 12)}`;
             period.textContent = `${fmt(minT)} → ${fmt(maxT)}`;
         }
     }
 
     function updateChessRatings() {
         if (chessRatingsLoaded) return;
-
         chessRatingsLoaded = true;
         updateChessComRatings();
         updateLichessRatings();
     }
 
-    // Boutons Magnétiques
-    document.querySelectorAll('.magnetic-btn').forEach(btn => {
-        btn.addEventListener('mousemove', (e) => {
-            const pos = btn.getBoundingClientRect();
+    // --- 10. EFFET « HACKER » SUR LE NOM ---
+    const hackerText = $('.hacker-text');
 
-            const x = e.clientX - pos.left - pos.width / 2;
-            const y = e.clientY - pos.top - pos.height / 2;
-
-            btn.style.transform = `translate(${x * 0.2}px, ${y * 0.2}px)`;
-        });
-
-        btn.addEventListener('mouseleave', () => {
-            btn.style.transform = 'translate(0px, 0px)';
-        });
-    });
-
-    // Cartes Spotlight
-    document.querySelectorAll('.spotlight').forEach(card => {
-        card.addEventListener('mousemove', e => {
-            const rect = card.getBoundingClientRect();
-
-            card.style.setProperty(
-                '--mouse-x',
-                `${e.clientX - rect.left}px`
-            );
-
-            card.style.setProperty(
-                '--mouse-y',
-                `${e.clientY - rect.top}px`
-            );
-        });
-    });
-
-    // Effet Hacker Titre
-    const hackerText = document.querySelector(".hacker-text");
-
-    if (hackerText) {
-        const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+    if (hackerText && !reducedMotion.matches) {
+        const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
         const original = hackerText.dataset.value;
-
         let iter = 0;
 
         const interval = setInterval(() => {
-            hackerText.innerText = original.split("").map((l, i) => {
-                if (i < iter) return original[i];
-
+            hackerText.textContent = original.split('').map((l, i) => {
+                if (i < iter || l === ' ') return original[i];
                 return letters[Math.floor(Math.random() * letters.length)];
-            }).join("");
+            }).join('');
 
             if (iter >= original.length) {
                 clearInterval(interval);
+                hackerText.textContent = original;
             }
 
             iter += 1 / 3;
         }, 30);
     }
 
-    // --- 9. FORMULAIRE CONTACT SANS REDIRECTION ---
-    // Ce handler reste dans le même scope que showToast().
-    const form = document.getElementById('contact-form');
+    // --- 11. FORMULAIRE CONTACT SANS REDIRECTION ---
+    const form = $('#contact-form');
 
     if (form) {
         form.addEventListener('submit', async (e) => {
             e.preventDefault();
 
+            const submitBtn = $('button[type="submit"]', form);
             const formData = new FormData(form);
+
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.setAttribute('aria-busy', 'true');
+            }
 
             try {
                 const response = await fetch(form.action, {
                     method: form.method,
-                    headers: {
-                        'Accept': 'application/json'
-                    },
+                    headers: { 'Accept': 'application/json' },
                     body: formData
                 });
 
                 if (response.ok) {
-                    const message = currentLang === 'fr'
-                        ? "Message envoyé avec succès !"
-                        : "Message sent successfully!";
-
-                    showToast(message, "fa-solid fa-check");
-
+                    showToast(t('formSuccess'), 'check');
                     form.reset();
                 } else {
-                    const message = currentLang === 'fr'
-                        ? "Une erreur est survenue. Réessayez plus tard."
-                        : "An error occurred. Please try again later.";
-
-                    showToast(
-                        message,
-                        "fa-solid fa-triangle-exclamation"
-                    );
+                    showToast(t('formError'), 'triangle-alert');
                 }
             } catch (error) {
-                const message = currentLang === 'fr'
-                    ? "Impossible d’envoyer le message. Vérifiez votre connexion."
-                    : "Unable to send the message. Check your connection.";
-
-                showToast(message, "fa-solid fa-xmark");
+                showToast(t('formNetwork'), 'x');
+            } finally {
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.removeAttribute('aria-busy');
+                }
             }
         });
     }
+
+    // --- 12. INITIALISATION ---
+    updateLanguage(currentLang);
+    updateAchievementsUI();
+    refreshCanvas();
+    onScroll();
 });
