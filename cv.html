@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>CV · Antonin Le Donné</title>
+    <meta name="description" content="CV d'Antonin Le Donné, étudiant en BUT Informatique à Blagnac : développement logiciel, données et intelligence artificielle.">
+    <meta name="author" content="Antonin Le Donné">
+
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='50' fill='%238B5CF6'/><text x='50' y='68' font-size='55' text-anchor='middle' fill='white' font-family='sans-serif' font-weight='bold'>A</text></svg>">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+    <style>
+        /* Mêmes couleurs et polices que le portfolio */
+        :root {
+            --font-heading: 'Space Grotesk', sans-serif;
+            --font-body: 'Poppins', sans-serif;
+            --page-bg: #030014;
+            --grid-color: rgba(124, 58, 237, 0.15);
+            --side-bg: linear-gradient(170deg, #0F0B29 0%, #1A1145 100%);
+            --side-text: #E5E7EB;
+            --side-muted: #A5B4CB;
+            --ink: #111827;
+            --ink-soft: #4B5563;
+            --accent-primary: #6D28D9;
+            --accent-secondary: #0EA5E9;
+            --accent-light: #8B5CF6;
+            --accent-cyan: #22D3EE;
+            --gradient-main: linear-gradient(135deg, #8B5CF6 0%, #22D3EE 100%);
+            --line: #E5E7EB;
+        }
+
+        body.light-page {
+            --page-bg: #F0F2F5;
+            --grid-color: rgba(0, 0, 0, 0.05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background: var(--page-bg);
+            color: var(--ink);
+            min-height: 100vh;
+            padding: 90px 16px 48px;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(var(--grid-color) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid-color) 1px, transparent 1px);
+            background-size: 50px 50px;
+            opacity: 0.3;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        ul {
+            list-style: none;
+        }
+
+        /* --- BARRE D'OUTILS (écran uniquement) --- */
+        .toolbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            padding: 14px 24px;
+            background: rgba(3, 0, 20, 0.85);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid rgba(124, 58, 237, 0.2);
+            font-family: var(--font-heading);
+        }
+
+        .toolbar .logo {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: #F3F4F6;
+        }
+
+        .toolbar .logo span:first-child {
+            color: var(--accent-light);
+        }
+
+        .toolbar .logo span:last-child {
+            color: var(--accent-cyan);
+        }
+
+        .toolbar-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+        }
+
+        .tb-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            height: 40px;
+            padding: 0 16px;
+            border-radius: 12px;
+            border: 1px solid rgba(124, 58, 237, 0.35);
+            background: rgba(255, 255, 255, 0.05);
+            color: #F3F4F6;
+            font-family: var(--font-heading);
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .tb-btn:hover {
+            border-color: var(--accent-light);
+            color: var(--accent-cyan);
+            box-shadow: 0 0 15px rgba(139, 92, 246, 0.25);
+        }
+
+        .tb-btn.primary {
+            background: #7C3AED;
+            border-color: #7C3AED;
+        }
+
+        .tb-btn.primary:hover {
+            color: #fff;
+            background: var(--accent-light);
+        }
+
+        /* --- FEUILLE A4 --- */
+        .sheet {
+            width: 210mm;
+            min-height: 297mm;
+            margin: 0 auto;
+            background: #fff;
+            display: grid;
+            grid-template-columns: 70mm 1fr;
+            box-shadow: 0 20px 60px -10px rgba(0, 0, 0, 0.6);
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        /* --- COLONNE LATÉRALE --- */
+        .side {
+            background: var(--side-bg);
+            color: var(--side-text);
+            padding: 24px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 13px;
+        }
+
+        .photo {
+            width: 110px;
+            height: 110px;
+            margin: 0 auto;
+            border-radius: 50%;
+            padding: 3px;
+            background: var(--gradient-main);
+        }
+
+        .photo img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+            display: block;
+            border: 3px solid #0F0B29;
+        }
+
+        .side h2 {
+            font-family: var(--font-heading);
+            font-size: 0.82rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--accent-cyan);
+            padding-bottom: 5px;
+            margin-bottom: 8px;
+            border-bottom: 1px solid rgba(139, 92, 246, 0.4);
+        }
+
+        .contact-list li {
+            display: flex;
+            align-items: flex-start;
+            gap: 9px;
+            font-size: 0.74rem;
+            line-height: 1.35;
+            margin-bottom: 5px;
+            word-break: break-word;
+        }
+
+        .contact-list i {
+            color: var(--accent-light);
+            width: 13px;
+            margin-top: 2px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+
+        .skill-group {
+            margin-bottom: 7px;
+        }
+
+        .skill-group h3 {
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--side-muted);
+            margin-bottom: 5px;
+        }
+
+        .pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px;
+        }
+
+        .pills span {
+            font-size: 0.68rem;
+            padding: 2px 8px;
+            border-radius: 6px;
+            background: rgba(139, 92, 246, 0.18);
+            border: 1px solid rgba(34, 211, 238, 0.25);
+            color: #E0E7FF;
+        }
+
+        .side-list li {
+            font-size: 0.73rem;
+            line-height: 1.4;
+            margin-bottom: 3px;
+            padding-left: 14px;
+            position: relative;
+        }
+
+        .side-list li::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 7px;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--accent-cyan);
+        }
+
+        .side-list .muted {
+            color: var(--side-muted);
+        }
+
+        /* --- COLONNE PRINCIPALE --- */
+        .main {
+            padding: 26px 26px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 11px;
+        }
+
+        .name {
+            font-family: var(--font-heading);
+            font-size: 2rem;
+            line-height: 1.05;
+            font-weight: 700;
+            color: var(--ink);
+        }
+
+        .name span {
+            background: var(--gradient-main);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .job-title {
+            font-family: var(--font-heading);
+            font-size: 1rem;
+            font-weight: 500;
+            color: var(--accent-primary);
+            margin-top: 4px;
+        }
+
+        .header-line {
+            width: 60px;
+            height: 4px;
+            border-radius: 4px;
+            background: var(--gradient-main);
+            margin-top: 10px;
+        }
+
+        .profile {
+            font-size: 0.76rem;
+            line-height: 1.55;
+            color: var(--ink-soft);
+        }
+
+        .profile strong {
+            color: var(--ink);
+        }
+
+        .main h2 {
+            font-family: var(--font-heading);
+            font-size: 0.9rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--accent-primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 6px;
+        }
+
+        .main h2::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--line);
+        }
+
+        .entry {
+            margin-bottom: 7px;
+        }
+
+        .entry:last-child {
+            margin-bottom: 0;
+        }
+
+        .entry-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 10px;
+        }
+
+        .entry-title {
+            font-family: var(--font-heading);
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: var(--ink);
+        }
+
+        .entry-date {
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--accent-secondary);
+            white-space: nowrap;
+        }
+
+        .entry-sub {
+            font-size: 0.74rem;
+            color: var(--ink-soft);
+            font-style: italic;
+            margin-bottom: 3px;
+        }
+
+        .entry ul li {
+            font-size: 0.73rem;
+            line-height: 1.45;
+            color: var(--ink-soft);
+            padding-left: 13px;
+            position: relative;
+        }
+
+        .entry ul li::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 8px;
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: var(--accent-light);
+        }
+
+        .entry ul li strong {
+            color: var(--ink);
+            font-weight: 600;
+        }
+
+        .stack {
+            font-size: 0.68rem;
+            font-weight: 600;
+            color: var(--accent-primary);
+        }
+
+        /* --- VERSION ATS (une colonne, sobre, lisible par les logiciels de tri) --- */
+        body.ats .sheet {
+            grid-template-columns: 1fr;
+        }
+
+        body.ats .side {
+            order: 2;
+            background: #fff;
+            color: var(--ink);
+            padding: 0 26px 20px;
+            gap: 8px;
+        }
+
+        body.ats .photo {
+            display: none;
+        }
+
+        body.ats .side h2,
+        body.ats .main h2 {
+            color: var(--ink);
+            border-bottom: none;
+            letter-spacing: 1px;
+        }
+
+        body.ats .side h2 {
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding-bottom: 0;
+            margin-bottom: 6px;
+        }
+
+        body.ats .side h2::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: var(--line);
+        }
+
+        body.ats .pills span {
+            background: none;
+            border: none;
+            color: var(--ink-soft);
+            padding: 0;
+            font-size: 0.76rem;
+        }
+
+        body.ats .pills span:not(:last-child)::after {
+            content: ',\00a0';
+        }
+
+        body.ats .skill-group {
+            margin-bottom: 2px;
+        }
+
+        body.ats .side-list li {
+            display: inline;
+            padding-left: 0;
+            margin: 0;
+        }
+
+        body.ats .side-list li::before {
+            display: none;
+        }
+
+        body.ats .side-list li:not(:last-child)::after {
+            content: ' ·\00a0';
+        }
+
+        body.ats .side section {
+            font-size: 0.76rem;
+        }
+
+        body.ats .skill-group h3 {
+            color: var(--ink);
+            font-size: 0.76rem;
+            display: inline;
+        }
+
+        body.ats .skill-group h3::after {
+            content: ' :';
+        }
+
+        body.ats .skill-group .pills {
+            display: inline;
+        }
+
+        body.ats .contact-list i,
+        body.ats .side-list li::before,
+        body.ats .entry ul li::before {
+            color: var(--ink-soft);
+            background: var(--ink-soft);
+        }
+
+        body.ats .contact-list i {
+            background: none;
+        }
+
+        body.ats .contact-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 4px 18px;
+        }
+
+        body.ats .side-list .muted,
+        body.ats .side-list li {
+            color: var(--ink-soft);
+        }
+
+        body.ats .name span {
+            background: none;
+            -webkit-text-fill-color: var(--ink);
+            color: var(--ink);
+        }
+
+        body.ats .header-line {
+            display: none;
+        }
+
+        body.ats .job-title,
+        body.ats .main h2,
+        body.ats .stack,
+        body.ats .entry-date {
+            color: var(--ink);
+        }
+
+        /* Bloc contact remonté sous le nom en version ATS */
+        .ats-contact {
+            display: none;
+        }
+
+        body.ats .ats-contact {
+            display: block;
+        }
+
+        body.ats .side-contact {
+            display: none;
+        }
+
+        /* --- RESPONSIVE (écran) --- */
+        @media screen and (max-width: 860px) {
+            body {
+                padding: 80px 12px 32px;
+            }
+
+            .sheet {
+                width: 100%;
+                min-height: 0;
+                grid-template-columns: 1fr;
+            }
+
+            .side {
+                order: 2;
+            }
+
+            .main {
+                padding: 24px 20px;
+            }
+
+            .name {
+                font-size: 1.7rem;
+            }
+
+            .entry-head {
+                flex-direction: column;
+                gap: 0;
+            }
+
+            .toolbar {
+                padding: 10px 12px;
+            }
+
+            .tb-btn .tb-label {
+                display: none;
+            }
+        }
+
+        /* --- IMPRESSION / PDF --- */
+        @page {
+            size: A4;
+            margin: 0;
+        }
+
+        @media print {
+            body {
+                padding: 0;
+                background: #fff;
+            }
+
+            body::before,
+            .toolbar {
+                display: none;
+            }
+
+            .sheet {
+                width: 210mm;
+                height: 297mm;
+                min-height: 297mm;
+                box-shadow: none;
+                border-radius: 0;
+                grid-template-columns: 70mm 1fr;
+            }
+
+            body.ats .sheet {
+                grid-template-columns: 1fr;
+                height: auto;
+            }
+
+            .side {
+                order: 0;
+            }
+
+            body.ats .side {
+                order: 2;
+            }
+
+            * {
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="toolbar">
+        <a href="index.html" class="logo" title="Retour au portfolio">
+            <span>ALD</span><span>.</span>
+        </a>
+
+        <div class="toolbar-actions">
+            <a href="index.html" class="tb-btn">
+                <i class="fa-solid fa-arrow-left"></i><span class="tb-label">Portfolio</span>
+            </a>
+            <button id="toggle-version" class="tb-btn" type="button">
+                <i class="fa-solid fa-table-columns"></i><span class="tb-label" id="version-label">Version une colonne</span>
+            </button>
+            <button id="print-btn" class="tb-btn primary" type="button">
+                <i class="fa-solid fa-download"></i><span class="tb-label">Télécharger en PDF</span>
+            </button>
+        </div>
+    </div>
+
+    <main class="sheet">
+
+        <!-- ========== COLONNE LATÉRALE ========== -->
+        <aside class="side">
+            <div class="photo">
+                <img src="images/moi.jpg" alt="Photo d'Antonin Le Donné">
+            </div>
+
+            <section class="side-contact">
+                <h2>Contact</h2>
+                <ul class="contact-list">
+                    <li><i class="fa-solid fa-location-dot"></i> Toulouse (31)</li>
+                    <li><i class="fa-solid fa-phone"></i> <a href="tel:+33786119376">07 86 11 93 76</a></li>
+                    <li><i class="fa-solid fa-envelope"></i> <a href="mailto:ledonneantoni@gmail.com">ledonneantoni@gmail.com</a></li>
+                    <li><i class="fa-solid fa-globe"></i> <a href="https://portfolio.antoninledonne.fr">portfolio.antoninledonne.fr</a></li>
+                    <li><i class="fa-brands fa-github"></i> <a href="https://github.com/Antonin-Le-Donne">github.com/Antonin-Le-Donne</a></li>
+                    <li><i class="fa-brands fa-linkedin"></i> <a href="https://www.linkedin.com/in/antonin-le-donné-58a276344/">LinkedIn : Antonin Le Donné</a></li>
+                </ul>
+            </section>
+
+            <section>
+                <h2>Compétences techniques</h2>
+
+                <div class="skill-group">
+                    <h3>Langages</h3>
+                    <div class="pills">
+                        <span>Python</span><span>PHP</span><span>SQL</span><span>JavaScript</span><span>TypeScript</span><span>Java</span><span>C</span><span>GDScript</span>
+                    </div>
+                </div>
+
+                <div class="skill-group">
+                    <h3>Frameworks</h3>
+                    <div class="pills">
+                        <span>Django</span><span>FastAPI</span><span>HTMX</span><span>Vue.js</span><span>Angular</span>
+                    </div>
+                </div>
+
+                <div class="skill-group">
+                    <h3>Données et IA</h3>
+                    <div class="pills">
+                        <span>MySQL</span><span>SQLite</span><span>Parquet</span><span>LightGBM</span><span>RAG / LLM</span>
+                    </div>
+                </div>
+
+                <div class="skill-group">
+                    <h3>Outils</h3>
+                    <div class="pills">
+                        <span>Git / GitHub</span><span>Blender (bpy)</span><span>Godot 4</span><span>phpMyAdmin</span><span>Linux</span><span>Docker (bases)</span>
+                    </div>
+                </div>
+            </section>
+
+            <section>
+                <h2>Langues</h2>
+                <ul class="side-list">
+                    <li>Français <span class="muted">— langue maternelle</span></li>
+                    <li>Anglais <span class="muted">— C1, stage réalisé en anglais</span></li>
+                </ul>
+            </section>
+
+            <section>
+                <h2>Savoir-être</h2>
+                <ul class="side-list">
+                    <li>Rigoureux</li>
+                    <li>Autonome</li>
+                    <li>Esprit d'équipe</li>
+                </ul>
+            </section>
+
+            <section>
+                <h2>Centres d'intérêt</h2>
+                <ul class="side-list">
+                    <li>Échecs en compétition <span class="muted">— objectif : titre FIDE</span></li>
+                    <li>Création de jeux vidéo et pixel art</li>
+                </ul>
+            </section>
+        </aside>
+
+        <!-- ========== COLONNE PRINCIPALE ========== -->
+        <div class="main">
+            <header>
+                <h1 class="name">Antonin <span>Le Donné</span></h1>
+                <p class="job-title">Développeur logiciel — Python, données et IA</p>
+                <div class="header-line"></div>
+
+                <!-- Visible uniquement en version une colonne -->
+                <p class="ats-contact profile" style="margin-top: 6px;">
+                    Toulouse (31) · 07 86 11 93 76 · ledonneantoni@gmail.com · portfolio.antoninledonne.fr · github.com/Antonin-Le-Donne
+                </p>
+            </header>
+
+            <p class="profile">
+                Étudiant en <strong>3<sup>e</sup> année de BUT Informatique</strong>, je recherche un <strong>stage de 6 mois (mars à août 2027)</strong> en développement Python / back-end, idéalement dans un contexte data ou IA. Je souhaite ensuite poursuivre en <strong>Master IA en alternance</strong>.
+            </p>
+
+            <section>
+                <h2>Expérience</h2>
+
+                <div class="entry">
+                    <div class="entry-head">
+                        <span class="entry-title">Stagiaire développeur Python — Vectory3</span>
+                        <span class="entry-date">Mars – mai 2026</span>
+                    </div>
+                    <p class="entry-sub">Voorburg, Pays-Bas · stage Erasmus+ · environnement anglophone</p>
+                    <ul>
+                        <li>Développement de <strong>Metrix – Cylinder Standalone</strong>, addon Blender de calcul de métriques anatomiques sur scans 3D</li>
+                        <li>Pipeline de traitement 3D en 6 étapes : <strong>volume, surface et circonférence</strong> par zone anatomique</li>
+                        <li>Export multi-fichiers ZIP, documentation technique et guide utilisateur</li>
+                        <li>Outil livré au dirigeant de l'entreprise, qui l'a <strong>présenté à des médecins</strong></li>
+                    </ul>
+                    <p class="stack">Python · Blender API (bpy, BMesh)</p>
+                </div>
+            </section>
+
+            <section>
+                <h2>Projets</h2>
+
+                <div class="entry">
+                    <div class="entry-head">
+                        <span class="entry-title">Chess Insights — analyse de données et machine learning</span>
+                        <span class="entry-date">Projet personnel</span>
+                    </div>
+                    <ul>
+                        <li>Pipeline de bout en bout sur <strong>plus de 11 000 parties</strong> : collecte, évaluation Stockfish, stockage Parquet</li>
+                        <li>Modèle LightGBM de risque d'erreur : <strong>PR-AUC 0,198 contre 0,169</strong> pour une régression logistique (gain significatif, IC 95 %)</li>
+                    </ul>
+                    <p class="stack">Python · Stockfish · Parquet · LightGBM · SHAP</p>
+                </div>
+
+                <div class="entry">
+                    <div class="entry-head">
+                        <span class="entry-title">RAG Doc Assistant — questions-réponses sur documents</span>
+                        <span class="entry-date">Projet personnel</span>
+                    </div>
+                    <ul>
+                        <li>Réponses sourcées (document, section ou page) ; recherche évaluée sur un jeu de 21 questions : <strong>hit@5 = 0,667, MRR = 0,543</strong></li>
+                    </ul>
+                    <p class="stack">Python · FastAPI · RAG · LLM</p>
+                </div>
+
+                <div class="entry">
+                    <div class="entry-head">
+                        <span class="entry-title">Plateforme d'évaluation entre pairs</span>
+                        <span class="entry-date">Équipe de 4</span>
+                    </div>
+                    <ul>
+                        <li>Application <strong>déployable sans droits administrateur</strong> (Python embarqué, serveur Waitress, SQLite)</li>
+                        <li>Affectations sous contraintes : pas d'auto-évaluation, charge équilibrée ; planification en sprints</li>
+                    </ul>
+                    <p class="stack">Django 5.2 · HTMX · SQLite · Tailwind</p>
+                </div>
+
+                <div class="entry">
+                    <div class="entry-head">
+                        <span class="entry-title">Bomberman — jeu vidéo</span>
+                        <span class="entry-date">Projet d'équipe</span>
+                    </div>
+                    <ul>
+                        <li>Recréation du mode campagne du Bomberman NES : bombes, ennemis, bonus, porte cachée ; travail en équipe sous Git</li>
+                    </ul>
+                    <p class="stack">Godot 4 · GDScript · Git</p>
+                </div>
+
+                <div class="entry">
+                    <div class="entry-head">
+                        <span class="entry-title">Le Roi Merlin — site e-commerce</span>
+                        <span class="entry-date">Projet d'équipe</span>
+                    </div>
+                    <ul>
+                        <li>Site construit <strong>de zéro</strong> : base de données conçue et administrée avec phpMyAdmin, logique métier en PHP</li>
+                    </ul>
+                    <p class="stack">PHP · MySQL · JavaScript · HTML/CSS</p>
+                </div>
+            </section>
+
+            <section>
+                <h2>Formation</h2>
+
+                <div class="entry">
+                    <div class="entry-head">
+                        <span class="entry-title">BUT Informatique (Bac+3) — développement d'applications</span>
+                        <span class="entry-date">2023 – 2027</span>
+                    </div>
+                    <p class="entry-sub">IUT de Blagnac, Université Toulouse Jean Jaurès · en cours (3<sup>e</sup> année)</p>
+                </div>
+                <div class="entry">
+                    <div class="entry-head">
+                        <span class="entry-title">Bac STI2D — Systèmes d'information et numérique</span>
+                        <span class="entry-date">2023</span>
+                    </div>
+                    <p class="entry-sub">Lycée Déodat-de-Séverac, Toulouse · mention assez bien</p>
+                </div>
+            </section>
+
+            <section>
+                <h2>Engagements</h2>
+                <div class="entry">
+                    <ul>
+                        <li><strong>Délégué</strong> de mon groupe en 3<sup>e</sup> année</li>
+                        <li>Accompagnement d'équipes de 1<sup>re</sup> année sur leurs projets : recueil du besoin, planning, suivi</li>
+                    </ul>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <script>
+        (function () {
+            const body = document.body;
+            const label = document.getElementById('version-label');
+            const toggle = document.getElementById('toggle-version');
+
+            function safeGet(key) {
+                try { return localStorage.getItem(key); } catch (e) { return null; }
+            }
+
+            function safeSet(key, value) {
+                try { localStorage.setItem(key, value); } catch (e) { /* stockage indisponible */ }
+            }
+
+            // Fond de page aligné sur le thème choisi dans le portfolio
+            if (safeGet('theme') === 'light') {
+                body.classList.add('light-page');
+            }
+
+            function applyVersion(version) {
+                const isAts = version === 'ats';
+                body.classList.toggle('ats', isAts);
+                label.textContent = isAts ? 'Version deux colonnes' : 'Version une colonne';
+            }
+
+            // ?version=ats dans l'URL force la version une colonne
+            const params = new URLSearchParams(window.location.search);
+            applyVersion(params.get('version') || safeGet('cv_version') || 'design');
+
+            toggle.addEventListener('click', () => {
+                const next = body.classList.contains('ats') ? 'design' : 'ats';
+                applyVersion(next);
+                safeSet('cv_version', next);
+            });
+
+            document.getElementById('print-btn').addEventListener('click', () => window.print());
+        })();
+    </script>
+</body>
+</html>
