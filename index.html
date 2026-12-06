@@ -48,7 +48,7 @@
     <div id="chess-rain-container" aria-hidden="true"></div>
 
     <div id="bonfire-overlay" aria-hidden="true">
-        <div class="bonfire-text">BONFIRE LIT</div>
+        <div class="bonfire-text" data-fr="FEU DE CAMP ALLUMÉ" data-en="BONFIRE LIT">FEU DE CAMP ALLUMÉ</div>
     </div>
 
     <dialog id="achievements-modal" class="achievements-dialog" closedby="any" aria-labelledby="achievements-title">
@@ -74,11 +74,11 @@
 
     <header id="navbar">
         <div class="container nav-container">
-            <a href="#accueil" class="logo" id="logo-trigger" aria-label="Antonin Le Donné, accueil">
+            <a href="#accueil" class="logo" id="logo-trigger" aria-label="Antonin Le Donné, accueil" data-fr-aria-label="Antonin Le Donné, accueil" data-en-aria-label="Antonin Le Donné, home">
                 <span class="logo-letters">ALD</span><span class="logo-dot">.</span>
             </a>
 
-            <nav class="desktop-nav" aria-label="Navigation principale">
+            <nav class="desktop-nav" aria-label="Navigation principale" data-fr-aria-label="Navigation principale" data-en-aria-label="Main navigation">
                 <a href="#accueil" class="nav-link active" data-fr="Accueil" data-en="Home">Accueil</a>
                 <a href="#apropos" class="nav-link" data-fr="À propos" data-en="About">À propos</a>
                 <a href="#experience" class="nav-link" data-fr="Expérience" data-en="Experience">Expérience</a>
@@ -105,7 +105,7 @@
             </div>
         </div>
 
-        <nav id="mobile-menu" class="mobile-menu hidden" aria-label="Menu mobile">
+        <nav id="mobile-menu" class="mobile-menu hidden" aria-label="Menu mobile" data-fr-aria-label="Menu mobile" data-en-aria-label="Mobile menu">
             <a href="#accueil" class="mobile-link" data-fr="Accueil" data-en="Home">Accueil</a>
             <a href="#apropos" class="mobile-link" data-fr="À propos" data-en="About">À propos</a>
             <a href="#experience" class="mobile-link" data-fr="Expérience" data-en="Experience">Expérience</a>
@@ -227,7 +227,7 @@
             </div>
 
             <article id="proj-metrix" class="entry reveal">
-                <p class="entry-date">Mars – Mai 2026</p>
+                <p class="entry-date" data-fr="Mars – Mai 2026" data-en="March – May 2026">Mars – Mai 2026</p>
 
                 <div class="entry-body">
                     <h3>
@@ -262,7 +262,7 @@
                 </div>
 
                 <div class="shot shot--cyan">
-                    <img class="header-shot" src="images/projets/metrix.png" alt="Capture de l'addon Metrix dans Blender" loading="lazy" onload="this.classList.add('loaded')" onerror="this.remove()">
+                    <img class="header-shot" src="images/projets/metrix.png" alt="Capture de l'addon Metrix dans Blender" data-fr-alt="Capture de l'addon Metrix dans Blender" data-en-alt="Screenshot of the Metrix addon in Blender" loading="lazy" onload="this.classList.add('loaded')" onerror="this.remove()">
                     <p class="shot-figure">
                         <span class="figure-num">6</span>
                         <span class="figure-label"><span class="lang-fr">étapes de traitement 3D</span><span class="lang-en hidden">3D processing steps</span></span>
@@ -283,7 +283,7 @@
                 </p>
             </div>
 
-            <div class="project-switcher" role="tablist" aria-label="Catégories de projets">
+            <div class="project-switcher" role="tablist" aria-label="Catégories de projets" data-fr-aria-label="Catégories de projets" data-en-aria-label="Project categories">
                 <button id="btn-prog" class="switcher-btn active" type="button" role="tab" aria-selected="true" aria-controls="prog-projects">
                     <svg class="icon" aria-hidden="true"><use href="icons.svg#code"></use></svg>
                     <span data-fr="Développement" data-en="Development">Développement</span>
@@ -298,7 +298,7 @@
             <div id="prog-projects" class="projects-grid" role="tabpanel" aria-labelledby="btn-prog">
                 <article id="proj-peer" class="card project-card span-6 reveal">
                     <div class="shot shot--violet">
-                        <img class="header-shot" src="images/projets/evaluation-pairs.png" alt="Capture de la plateforme d'évaluation entre pairs" loading="lazy" onload="this.classList.add('loaded')" onerror="this.remove()">
+                        <img class="header-shot" src="images/projets/evaluation-pairs.png" alt="Capture de la plateforme d'évaluation entre pairs" data-fr-alt="Capture de la plateforme d'évaluation entre pairs" data-en-alt="Screenshot of the peer evaluation platform" loading="lazy" onload="this.classList.add('loaded')" onerror="this.remove()">
                         <svg class="shot-icon" aria-hidden="true"><use href="icons.svg#users"></use></svg>
                         <ul class="shot-meta"><li>Django 5.2</li><li>HTMX</li></ul>
                     </div>
@@ -334,9 +334,9 @@
 
                 <article id="proj-chess-insights" class="card project-card span-6 reveal">
                     <div class="shot shot--cyan">
-                        <img class="header-shot" src="images/projets/chess-insights.png" alt="Capture du tableau de bord Chess Insights" loading="lazy" onload="this.classList.add('loaded')" onerror="this.remove()">
+                        <img class="header-shot" src="images/projets/chess-insights.png" alt="Capture du tableau de bord Chess Insights" data-fr-alt="Capture du tableau de bord Chess Insights" data-en-alt="Screenshot of the Chess Insights dashboard" loading="lazy" onload="this.classList.add('loaded')" onerror="this.remove()">
                         <p class="shot-figure">
-                            <span class="figure-num">11 000+</span>
+                            <span class="figure-num"><span class="lang-fr">11 000+</span><span class="lang-en hidden">11,000+</span></span>
                             <span class="figure-label"><span class="lang-fr">parties analysées</span><span class="lang-en hidden">games analysed</span></span>
                         </p>
                         <ul class="shot-meta"><li>Data Engineering</li><li>ML</li></ul>
@@ -374,7 +374,7 @@
 
                 <article id="proj-rag" class="card project-card span-4 reveal">
                     <div class="shot shot--cyan">
-                        <img class="header-shot" src="images/projets/rag-doc-assistant.png" alt="Capture de RAG Doc Assistant" loading="lazy" onload="this.classList.add('loaded')" onerror="this.remove()">
+                        <img class="header-shot" src="images/projets/rag-doc-assistant.png" alt="Capture de RAG Doc Assistant" data-fr-alt="Capture de RAG Doc Assistant" data-en-alt="Screenshot of RAG Doc Assistant" loading="lazy" onload="this.classList.add('loaded')" onerror="this.remove()">
                         <p class="shot-figure">
                             <span class="figure-num"><span class="lang-fr">0,667</span><span class="lang-en hidden">0.667</span></span>
                             <span class="figure-label"><span class="lang-fr">hit@5 sur 21 questions</span><span class="lang-en hidden">hit@5 over 21 questions</span></span>
@@ -422,7 +422,7 @@
 
                 <article id="proj-chess-app" class="card project-card span-4 reveal">
                     <div class="shot shot--image">
-                        <img class="header-shot loaded" src="images/Chess_App_Logo.png" alt="Chess App" width="1536" height="1024" loading="lazy" decoding="async">
+                        <img class="header-shot loaded" src="images/Chess_App_Logo.png" alt="Logo de Chess App" data-fr-alt="Logo de Chess App" data-en-alt="Chess App logo" width="1536" height="1024" loading="lazy" decoding="async">
                     </div>
 
                     <div class="card-body">
@@ -463,7 +463,7 @@
 
                 <article id="proj-besoins" class="card project-card span-4 reveal">
                     <div class="shot shot--violet">
-                        <img class="header-shot" src="images/projets/recueil-besoins.png" alt="Extrait du cahier des charges" loading="lazy" onload="this.classList.add('loaded')" onerror="this.remove()">
+                        <img class="header-shot" src="images/projets/recueil-besoins.png" alt="Extrait du cahier des charges" data-fr-alt="Extrait du cahier des charges" data-en-alt="Excerpt from the requirements document" loading="lazy" onload="this.classList.add('loaded')" onerror="this.remove()">
                         <svg class="shot-icon" aria-hidden="true"><use href="icons.svg#clipboard-list"></use></svg>
                         <ul class="shot-meta"><li data-fr="Analyse du besoin" data-en="Needs analysis">Analyse du besoin</li></ul>
                     </div>
@@ -472,7 +472,7 @@
                         <h3 data-fr="Recueil de besoins" data-en="Requirements Gathering">Recueil de besoins</h3>
 
                         <div class="tags">
-                            <span>Communication</span><span>Analyse</span><span>Gestion de projet</span>
+                            <span>Communication</span><span data-fr="Analyse" data-en="Analysis">Analyse</span><span data-fr="Gestion de projet" data-en="Project management">Gestion de projet</span>
                         </div>
 
                         <p class="card-desc">
@@ -497,7 +497,7 @@
 
                 <article id="proj-merlin" class="card project-card span-6 reveal">
                     <div class="shot shot--violet">
-                        <img class="header-shot" src="images/projets/le-roi-merlin.png" alt="Capture du site Le Roi Merlin" loading="lazy" onload="this.classList.add('loaded')" onerror="this.remove()">
+                        <img class="header-shot" src="images/projets/le-roi-merlin.png" alt="Capture du site Le Roi Merlin" data-fr-alt="Capture du site Le Roi Merlin" data-en-alt="Screenshot of the Le Roi Merlin website" loading="lazy" onload="this.classList.add('loaded')" onerror="this.remove()">
                         <svg class="shot-icon" aria-hidden="true"><use href="icons.svg#shopping-cart"></use></svg>
                         <ul class="shot-meta"><li>PHP</li><li>MySQL</li></ul>
                     </div>
@@ -534,7 +534,7 @@
 
                 <article id="proj-bomberman" class="card project-card span-6 reveal">
                     <div class="shot shot--cyan">
-                        <img class="header-shot" src="images/projets/bomberman.png" alt="Capture du jeu Bomberman" loading="lazy" onload="this.classList.add('loaded')" onerror="this.remove()">
+                        <img class="header-shot" src="images/projets/bomberman.png" alt="Capture du jeu Bomberman" data-fr-alt="Capture du jeu Bomberman" data-en-alt="Screenshot of the Bomberman game" loading="lazy" onload="this.classList.add('loaded')" onerror="this.remove()">
                         <svg class="shot-icon" aria-hidden="true"><use href="icons.svg#bomb"></use></svg>
                         <ul class="shot-meta"><li>Godot 4</li><li>GDScript</li></ul>
                     </div>
@@ -576,7 +576,7 @@
                     <div class="sv-layout">
                         <div class="sv-gallery">
                             <div class="sv-gallery-main">
-                                <img src="images/character with weapon.gif" alt="Sunken Vigil — Personnage principal animé" width="124" height="124" loading="lazy">
+                                <img src="images/character with weapon.gif" alt="Sunken Vigil — Personnage principal animé" data-fr-alt="Sunken Vigil — Personnage principal animé" data-en-alt="Sunken Vigil — Animated main character" width="124" height="124" loading="lazy">
                             </div>
 
                             <div class="sv-gallery-pair">
@@ -590,10 +590,10 @@
 
                             <div class="sv-gallery-pair sv-tiles">
                                 <div class="sv-img-wrap">
-                                    <img src="images/tile simple.png" alt="Tileset de base" width="131" height="131" loading="lazy">
+                                    <img src="images/tile simple.png" alt="Tileset de base" data-fr-alt="Tileset de base" data-en-alt="Base tileset" width="131" height="131" loading="lazy">
                                 </div>
                                 <div class="sv-img-wrap">
-                                    <img src="images/tile avec glow bleu.png" alt="Tileset avec effets lumineux" width="131" height="131" loading="lazy">
+                                    <img src="images/tile avec glow bleu.png" alt="Tileset avec effets lumineux" data-fr-alt="Tileset avec effets lumineux" data-en-alt="Tileset with glow effects" width="131" height="131" loading="lazy">
                                 </div>
                             </div>
                         </div>
@@ -727,7 +727,7 @@
                         <p class="chess-records" id="li-records"></p>
 
                         <div class="chess-history">
-                            <svg id="lichess-spark" viewBox="0 0 300 80" preserveAspectRatio="none" role="img" aria-label="Évolution du classement Lichess"></svg>
+                            <svg id="lichess-spark" viewBox="0 0 300 80" preserveAspectRatio="none" role="img" aria-label="Évolution du classement Lichess" data-fr-aria-label="Évolution du classement Lichess" data-en-aria-label="Lichess rating history"></svg>
                             <div class="chess-legend">
                                 <span class="legend-blitz">Blitz</span>
                                 <span class="legend-bullet">Bullet</span>
@@ -997,7 +997,7 @@
             </p>
 
             <p class="easter-egg-hint">
-                <button id="copyright-trigger" type="button" aria-label="©">&copy;</button>
+                <button id="copyright-trigger" type="button" aria-label="©" data-fr-title="Un feu de camp ?" data-en-title="A bonfire?" title="Un feu de camp ?">&copy;</button>
                 <span class="lang-fr">PS : il y a des easter eggs cachés dans le site !</span>
                 <span class="lang-en hidden">PS: there are hidden easter eggs on this site!</span>
             </p>

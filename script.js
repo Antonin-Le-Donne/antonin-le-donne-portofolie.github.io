@@ -35,7 +35,7 @@ document.addEventListener('DOMContentLoaded', () => {
             title: 'Antonin Le Donné | Développeur logiciel & IA',
             themeToLight: 'Passer au thème clair',
             themeToDark: 'Passer au thème sombre',
-            langToggle: 'Switch the site to English',
+            langToggle: 'Passer le site en anglais',
             menuOpen: 'Ouvrir le menu',
             menuClose: 'Fermer le menu',
             close: 'Fermer',
@@ -47,13 +47,20 @@ document.addEventListener('DOMContentLoaded', () => {
             recordNames: { bullet: 'bullet', blitz: 'blitz', rapid: 'rapide' },
             formSuccess: 'Message envoyé avec succès !',
             formError: 'Une erreur est survenue. Réessayez plus tard.',
-            formNetwork: 'Impossible d’envoyer le message. Vérifiez votre connexion.'
+            formNetwork: 'Impossible d’envoyer le message. Vérifiez votre connexion.',
+            goldOn: 'Mode Légendaire Activé !',
+            goldOff: 'Mode Normal',
+            matrixOn: 'Accès autorisé : bienvenue, administrateur système.',
+            matrixOff: 'Redémarrage du système...',
+            binary: 'Mode Binaire Activé',
+            consoleHello: 'Salut le Curieux ! 👋',
+            consoleBody: 'Vous aimez regarder sous le capot ?\nContactez-moi : ledonneantoni@gmail.com'
         },
         en: {
             title: 'Antonin Le Donné | Software & AI developer',
             themeToLight: 'Switch to light theme',
             themeToDark: 'Switch to dark theme',
-            langToggle: 'Passer le site en français',
+            langToggle: 'Switch the site to French',
             menuOpen: 'Open the menu',
             menuClose: 'Close the menu',
             close: 'Close',
@@ -65,7 +72,14 @@ document.addEventListener('DOMContentLoaded', () => {
             recordNames: { bullet: 'bullet', blitz: 'blitz', rapid: 'rapid' },
             formSuccess: 'Message sent successfully!',
             formError: 'An error occurred. Please try again later.',
-            formNetwork: 'Unable to send the message. Check your connection.'
+            formNetwork: 'Unable to send the message. Check your connection.',
+            goldOn: 'Legendary Mode Activated!',
+            goldOff: 'Normal Mode',
+            matrixOn: 'Access Granted: Welcome System Admin.',
+            matrixOff: 'System Rebooting...',
+            binary: 'Binary Mode Activated',
+            consoleHello: 'Hello, curious one! 👋',
+            consoleBody: 'Like looking under the hood?\nContact me: ledonneantoni@gmail.com'
         }
     };
 
@@ -140,6 +154,13 @@ document.addEventListener('DOMContentLoaded', () => {
             } else {
                 el.textContent = translatedText;
             }
+        });
+
+        // Attributs traduits : data-fr-alt / data-en-alt, data-fr-aria-label, data-fr-title...
+        ['alt', 'aria-label', 'title'].forEach(attr => {
+            $$(`[data-${lang}-${attr}]`).forEach(el => {
+                el.setAttribute(attr, el.getAttribute(`data-${lang}-${attr}`));
+            });
         });
 
         applyTheme(currentTheme());
@@ -571,9 +592,9 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (document.body.classList.contains('gold-mode')) {
                     unlockAchievement('chess');
                     startChessRain();
-                    showToast('Mode Légendaire Activé !', 'chess-king');
+                    showToast(t('goldOn'), 'chess-king');
                 } else {
-                    showToast('Mode Normal');
+                    showToast(t('goldOff'));
                 }
 
                 clickCount = 0;
@@ -619,9 +640,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
             if (isMatrixActive) {
                 unlockAchievement('matrix');
-                showToast('Access Granted: Welcome System Admin.', 'terminal');
+                showToast(t('matrixOn'), 'terminal');
             } else {
-                showToast('System Rebooting...');
+                showToast(t('matrixOff'));
             }
 
             refreshCanvas();
@@ -650,14 +671,14 @@ document.addEventListener('DOMContentLoaded', () => {
             });
 
             unlockAchievement('binary');
-            showToast('Mode Binaire Activé', 'cpu');
+            showToast(t('binary'), 'cpu');
             keyBuffer = '';
         }
     });
 
     // C. CONSOLE
-    console.log('%c Salut le Curieux ! 👋', 'font-size: 20px; font-weight: bold; color: #6D28D9;');
-    console.log('%c Vous aimez regarder sous le capot ?\nContactez-moi : ledonneantoni@gmail.com', 'font-size: 14px; color: #0EA5E9;');
+    console.log(`%c ${t('consoleHello')}`, 'font-size: 20px; font-weight: bold; color: #6D28D9;');
+    console.log(`%c ${t('consoleBody')}`, 'font-size: 14px; color: #0EA5E9;');
 
     // Détection de l'ouverture de la console
     (function detectConsoleOpen() {
