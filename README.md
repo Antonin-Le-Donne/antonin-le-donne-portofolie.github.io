@@ -73,7 +73,7 @@ Les codes clavier sont ignorés pendant la saisie dans un champ du formulaire.
 - **HTML, CSS et JavaScript natifs**, sans framework, sans bundler, sans `package.json`.
 - **Polices** (Google Fonts) : Archivo (titres en largeur étendue et texte courant) et JetBrains Mono (chiffres, dates, code).
 - **Couleurs** : variables CSS en OKLCH en tête de `style.css`, thème sombre par défaut, accents violet (actions) et cyan (données).
-- **Icônes** : sprite SVG local `icons.svg` contenant uniquement les icônes [Lucide](https://lucide.dev) utilisées (lucide-static 1.77.0) ; logos de marque (GitHub, LinkedIn, outils) issus de [devicon](https://devicon.dev) 2.17.0, version figée sur jsDelivr.
+- **Icônes** : sprite SVG intégré directement dans `index.html` et `cv.html`, avec uniquement les icônes [Lucide](https://lucide.dev) utilisées (lucide-static 1.77.0), pour qu'elles s'affichent aussi en ouvrant le fichier en local ; logos de marque (GitHub, LinkedIn, outils) issus de [devicon](https://devicon.dev) 2.17.0, version figée sur jsDelivr.
 - **Composants natifs** : `<dialog>` pour le Hall des Succès, onglets ARIA utilisables au clavier, validation native du formulaire.
 
 ## Structure des fichiers
@@ -84,7 +84,6 @@ Les codes clavier sont ignorés pendant la saisie dans un champ du formulaire.
 ├── cv.html      CV imprimable (styles et script intégrés)
 ├── style.css    styles du portfolio (variables de couleurs et de polices en tête)
 ├── script.js    langue, thème, onglets, API d'échecs, formulaire, easter eggs
-├── icons.svg    sprite des icônes Lucide utilisées
 ├── images/      photo, logo Chess App, images de Sunken Vigil
 │   └── projets/ captures des projets (facultatives)
 ├── CNAME        domaine personnalisé pour GitHub Pages
@@ -93,7 +92,7 @@ Les codes clavier sont ignorés pendant la saisie dans un champ du formulaire.
 
 ## Lancer le site en local
 
-Le sprite d'icônes et les API ne fonctionnent pas en ouvrant le fichier directement (`file://`). Il faut un petit serveur local :
+On peut ouvrir `index.html` directement dans le navigateur, mais certaines fonctions ont besoin d'une vraie adresse web (le captcha Turnstile en particulier). Le plus fidèle est un petit serveur local :
 
 ```bash
 python -m http.server 8000
@@ -122,7 +121,7 @@ GitHub Pages publie le site à partir de la branche configurée dans les réglag
 
 ## Crédits et licences
 
-- Icônes : [Lucide](https://lucide.dev), licence ISC (mention reprise en tête de `icons.svg`).
+- Icônes : [Lucide](https://lucide.dev), licence ISC (mention reprise dans le sprite intégré aux pages).
 - Logos de marque : [devicon](https://devicon.dev), licence MIT.
 - Polices : Archivo et JetBrains Mono, licence SIL Open Font License, via Google Fonts.
 - Contenu, photos et pixel art : © Antonin Le Donné.
@@ -204,7 +203,7 @@ Keyboard codes are ignored while typing in a form field.
 - **Plain HTML, CSS and JavaScript**: no framework, no bundler, no `package.json`.
 - **Fonts** (Google Fonts): Archivo (expanded-width headings and body text) and JetBrains Mono (figures, dates, code).
 - **Colours**: OKLCH CSS variables at the top of `style.css`, dark theme by default, violet (actions) and cyan (data) accents.
-- **Icons**: local SVG sprite `icons.svg` holding only the [Lucide](https://lucide.dev) icons in use (lucide-static 1.77.0); brand logos (GitHub, LinkedIn, tools) from [devicon](https://devicon.dev) 2.17.0, pinned on jsDelivr.
+- **Icons**: SVG sprite inlined in `index.html` and `cv.html`, holding only the [Lucide](https://lucide.dev) icons in use (lucide-static 1.77.0), so they also show when the file is opened locally; brand logos (GitHub, LinkedIn, tools) from [devicon](https://devicon.dev) 2.17.0, pinned on jsDelivr.
 - **Native components**: `<dialog>` for the Hall of Achievements, keyboard-friendly ARIA tabs, native form validation.
 
 ## File structure
@@ -215,7 +214,6 @@ Keyboard codes are ignored while typing in a form field.
 ├── cv.html      printable resume (inline styles and script)
 ├── style.css    portfolio styles (colour and font variables at the top)
 ├── script.js    language, theme, tabs, chess APIs, form, easter eggs
-├── icons.svg    sprite of the Lucide icons in use
 ├── images/      photo, Chess App logo, Sunken Vigil artwork
 │   └── projets/ project screenshots (optional)
 ├── CNAME        custom domain for GitHub Pages
@@ -224,7 +222,7 @@ Keyboard codes are ignored while typing in a form field.
 
 ## Run it locally
 
-The icon sprite and the APIs do not work when the file is opened directly (`file://`). Use a small local server:
+You can open `index.html` directly in a browser, but some features need a real web address (the Turnstile captcha in particular). A small local server is the closest to the live site:
 
 ```bash
 python -m http.server 8000
@@ -253,7 +251,7 @@ GitHub Pages publishes the site from the branch set in the repository settings, 
 
 ## Credits and licences
 
-- Icons: [Lucide](https://lucide.dev), ISC licence (notice kept at the top of `icons.svg`).
+- Icons: [Lucide](https://lucide.dev), ISC licence (notice kept in the sprite inlined in the pages).
 - Brand logos: [devicon](https://devicon.dev), MIT licence.
 - Fonts: Archivo and JetBrains Mono, SIL Open Font License, via Google Fonts.
 - Content, photos and pixel art: © Antonin Le Donné.

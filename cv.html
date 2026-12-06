@@ -124,6 +124,13 @@
             outline-offset: 3px;
         }
 
+        .svg-sprite {
+            position: absolute;
+            width: 0;
+            height: 0;
+            overflow: hidden;
+        }
+
         .icon {
             width: 1.1em;
             height: 1.1em;
@@ -702,6 +709,21 @@
 
 <body>
 
+    <!-- Icônes : sprite intégré pour fonctionner aussi en ouvrant le fichier directement (file://) -->
+    <svg class="svg-sprite" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+        <!-- Icônes Lucide (lucide-static v1.77.0), licence ISC : Copyright (c) 2026 Lucide Icons and Contributors.
+             Permission to use, copy, modify, and/or distribute this software for any purpose with or without fee
+             is hereby granted, provided that the above copyright notice and this permission notice appear in all copies.
+             Seules les icônes utilisées par le site sont incluses. https://lucide.dev -->
+        <symbol id="arrow-left" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 19-7-7 7-7" /><path d="M19 12H5" /></g></symbol>
+        <symbol id="columns-2" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2" /><path d="M12 3v18" /></g></symbol>
+        <symbol id="download" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3" /><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><path d="m7 10 5 5 5-5" /></g></symbol>
+        <symbol id="globe" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10" /><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20" /><path d="M2 12h20" /></g></symbol>
+        <symbol id="mail" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7" /><rect x="2" y="4" width="20" height="16" rx="2" /></g></symbol>
+        <symbol id="map-pin" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0" /><circle cx="12" cy="10" r="3" /></g></symbol>
+        <symbol id="phone" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13.832 16.568a1 1 0 0 0 1.213-.303l.355-.465A2 2 0 0 1 17 15h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2A18 18 0 0 1 2 4a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v3a2 2 0 0 1-.8 1.6l-.468.351a1 1 0 0 0-.292 1.233 14 14 0 0 0 6.392 6.384" /></g></symbol>
+    </svg>
+
     <div class="toolbar">
         <a href="index.html" class="logo" data-fr-title="Retour au portfolio" data-en-title="Back to the portfolio" title="Retour au portfolio">
             <span>ALD</span><span>.</span>
@@ -709,16 +731,16 @@
 
         <div class="toolbar-actions">
             <a href="index.html" class="tb-btn">
-                <svg class="icon" aria-hidden="true"><use href="icons.svg#arrow-left"></use></svg><span class="tb-label">Portfolio</span>
+                <svg class="icon" aria-hidden="true"><use href="#arrow-left"></use></svg><span class="tb-label">Portfolio</span>
             </a>
             <button id="lang-toggle" class="tb-btn" type="button" aria-label="Passer le CV en anglais">
                 <span id="lang-label">EN</span>
             </button>
             <button id="toggle-version" class="tb-btn" type="button">
-                <svg class="icon" aria-hidden="true"><use href="icons.svg#columns-2"></use></svg><span class="tb-label" id="version-label">Version une colonne</span>
+                <svg class="icon" aria-hidden="true"><use href="#columns-2"></use></svg><span class="tb-label" id="version-label">Version une colonne</span>
             </button>
             <button id="print-btn" class="tb-btn primary" type="button">
-                <svg class="icon" aria-hidden="true"><use href="icons.svg#download"></use></svg><span class="tb-label"><span class="lang-fr">Télécharger en PDF</span><span class="lang-en">Download as PDF</span></span>
+                <svg class="icon" aria-hidden="true"><use href="#download"></use></svg><span class="tb-label"><span class="lang-fr">Télécharger en PDF</span><span class="lang-en">Download as PDF</span></span>
             </button>
         </div>
     </div>
@@ -734,10 +756,10 @@
             <section class="side-contact">
                 <h2>Contact</h2>
                 <ul class="contact-list">
-                    <li><svg class="icon" aria-hidden="true"><use href="icons.svg#map-pin"></use></svg> Toulouse (31)</li>
-                    <li><svg class="icon" aria-hidden="true"><use href="icons.svg#phone"></use></svg> <a href="tel:+33786119376"><span class="lang-fr">07 86 11 93 76</span><span class="lang-en">+33 7 86 11 93 76</span></a></li>
-                    <li><svg class="icon" aria-hidden="true"><use href="icons.svg#mail"></use></svg> <a href="mailto:ledonneantoni@gmail.com">ledonneantoni@gmail.com</a></li>
-                    <li><svg class="icon" aria-hidden="true"><use href="icons.svg#globe"></use></svg> <a href="https://portfolio.antoninledonne.fr">portfolio.antoninledonne.fr</a></li>
+                    <li><svg class="icon" aria-hidden="true"><use href="#map-pin"></use></svg> Toulouse (31)</li>
+                    <li><svg class="icon" aria-hidden="true"><use href="#phone"></use></svg> <a href="tel:+33786119376"><span class="lang-fr">07 86 11 93 76</span><span class="lang-en">+33 7 86 11 93 76</span></a></li>
+                    <li><svg class="icon" aria-hidden="true"><use href="#mail"></use></svg> <a href="mailto:ledonneantoni@gmail.com">ledonneantoni@gmail.com</a></li>
+                    <li><svg class="icon" aria-hidden="true"><use href="#globe"></use></svg> <a href="https://portfolio.antoninledonne.fr">portfolio.antoninledonne.fr</a></li>
                     <li><span class="brand-logo logo-github" aria-hidden="true"></span> <a href="https://github.com/Antonin-Le-Donne">github.com/Antonin-Le-Donne</a></li>
                     <li><span class="brand-logo logo-linkedin" aria-hidden="true"></span> <a href="https://www.linkedin.com/in/antonin-le-donné-58a276344/"><span class="lang-fr">LinkedIn : Antonin Le Donné</span><span class="lang-en">LinkedIn: Antonin Le Donné</span></a></li>
                 </ul>

@@ -263,6 +263,13 @@ button {
     white-space: nowrap !important;
 }
 
+.svg-sprite {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+}
+
 .icon {
     width: 1.125em;
     height: 1.125em;
